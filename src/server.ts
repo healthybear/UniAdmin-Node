@@ -1,0 +1,68 @@
+import { createApp } from './app';
+import config from './config';
+import logger from './shared/utils/logger';
+import { databaseManager } from './shared/database';
+import { demoConfig } from './projects/demo/config';
+
+async function startServer() {
+  try {
+    // 初始化 demo 项目数据库连接
+    const demoDbUri = `${config.database.uri}/${demoConfig.database.name}`;
+    await databaseManager.connect(demoConfig.projectName, {
+      uri: demoDbUri,
+    });
+
+    // 创建 Express 应用
+    const app = createApp();
+
+    // 启动服务器
+    const server = app.listen(config.port, () => {
+      logger.info(`Server is running on port ${config.port}`);
+      logger.info(`Environment: ${config.env}`);
+      logger.info(`Health check: http://localhost:${config.port}/health`);
+    });
+
+    // 优雅关闭
+    const gracefulShutdown = async (signal: string) => {
+      logger.info(`${signal} received, starting graceful shutdown`);
+
+      server.close(async () => {
+        logger.info('HTTP server closed');
+
+        try {
+          await databaseManager.disconnectAll();
+          logger.info('All database connections closed');
+          process.exit(0);
+        } catch (error) {
+          logger.error('Error during graceful shutdown', { error });
+          process.exit(1);
+        }
+      });
+
+      // 强制关闭超时
+      setTimeout(() => {
+        logger.error('Forced shutdown due to timeout');
+        process.exit(1);
+      }, 10000);
+    };
+
+    process.on('SIGTERM', () => gracefulShutdown('SIGTERM'));
+    process.on('SIGINT', () => gracefulShutdown('SIGINT'));
+
+    // 未捕获的异常处理
+    process.on('uncaughtException', (error) => {
+      logger.error('Uncaught Exception', { error: error.message, stack: error.stack });
+      process.exit(1);
+    });
+
+    process.on('unhandledRejection', (reason) => {
+      logger.error('Unhandled Rejection', { reason });
+      process.exit(1);
+    });
+  } catch (error) {
+    logger.error('Failed to start server', { error });
+    process.exit(1);
+  }
+}
+
+startServer();

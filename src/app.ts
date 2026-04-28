@@ -1,0 +1,48 @@
+import express, { Application } from 'express';
+import helmet from 'helmet';
+import cors from 'cors';
+import compression from 'compression';
+import config from './config';
+import { errorHandler } from './shared/middlewares/errorHandler';
+import { notFound } from './shared/middlewares/notFound';
+import { requestLogger } from './shared/middlewares/requestLogger';
+import logger from './shared/utils/logger';
+import routes from './routes';
+
+export function createApp(): Application {
+  const app = express();
+
+  // 安全中间件
+  app.use(helmet());
+
+  // CORS 配置
+  app.use(
+    cors({
+      origin: config.cors.origin,
+      credentials: config.cors.credentials,
+    })
+  );
+
+  // 压缩响应
+  app.use(compression());
+
+  // 请求体解析
+  app.use(express.json({ limit: '100kb' }));
+  app.use(express.urlencoded({ extended: true, limit: '100kb' }));
+
+  // 请求日志
+  app.use(requestLogger);
+
+  // 注册所有路由
+  app.use(routes);
+
+  // 404 处理
+  app.use(notFound);
+
+  // 全局错误处理
+  app.use(errorHandler);
+
+  logger.info('Express application initialized');
+
+  return app;
+}
