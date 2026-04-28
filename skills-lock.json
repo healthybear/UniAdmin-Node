@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "skills": {
+    "token-efficiency": {
+      "source": "delphine-l/claude_global",
+      "sourceType": "github",
+      "skillPath": "skills/claude-meta/token-efficiency/SKILL.md",
+      "computedHash": "702633a89985479bba9989b24fec2bc0cbd4747af71f06d3f935ff8735934d95"
+    }
+  }
+}
