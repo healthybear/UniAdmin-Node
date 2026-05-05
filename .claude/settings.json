@@ -8,7 +8,8 @@
       "Bash(openspec status *)",
       "Bash(openspec instructions *)",
       "Bash(openspec list *)",
-      "Bash([ -f \"openspec/specs/$spec/spec.md\" ])"
+      "Bash([ -f \"openspec/specs/$spec/spec.md\" ])",
+      "Bash(ping -c 3 119.29.247.108)"
     ]
   }
 }

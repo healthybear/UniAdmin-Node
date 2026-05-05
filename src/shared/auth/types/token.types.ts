@@ -2,7 +2,7 @@
  * 设备信息接口
  */
 export interface DeviceInfo {
-  platform: 'ios' | 'android' | 'web' | 'wechat-miniprogram';
+  platform: 'ios' | 'android' | 'web' | 'miniprogram';
   deviceId: string;
   deviceName?: string;
   appVersion?: string;
@@ -28,6 +28,7 @@ export interface AccessTokenPayload {
 export interface RefreshTokenData {
   token: string;
   userId: string;
+  projectName: string;
   deviceInfo: DeviceInfo;
   createdAt: number;
   lastUsedAt: number;

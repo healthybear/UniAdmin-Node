@@ -9,6 +9,7 @@ import { successResponse } from '../shared/utils/response';
 import { BusinessError } from '../shared/errors/BusinessError';
 import { ERROR_CODES } from '../shared/constants/errorCodes';
 import { logger } from '../shared/utils/logger';
+import { mapDeviceType } from '../shared/utils/device-type-mapper';
 import {
   sendCodeSchema,
   phoneLoginSchema,
@@ -72,7 +73,7 @@ export const loginByPhone = async (req: Request, res: Response) => {
   // 添加设备信息
   await user.addDevice({
     deviceId: deviceInfo.deviceId,
-    deviceType: deviceInfo.deviceType as any,
+    deviceType: mapDeviceType(deviceInfo.deviceType),
     deviceName: deviceInfo.userAgent,
     lastLoginAt: new Date(),
     lastLoginIp: deviceInfo.ip,
@@ -91,7 +92,8 @@ export const loginByPhone = async (req: Request, res: Response) => {
       platform: deviceInfo.deviceType as any,
       deviceId: deviceInfo.deviceId,
       deviceName: deviceInfo.userAgent,
-    }
+    },
+    projectName
   );
 
   logger.info(`User logged in: ${user._id}`);
@@ -165,7 +167,7 @@ export const loginByWechat = async (req: Request, res: Response) => {
   // 添加设备信息
   await user.addDevice({
     deviceId: deviceInfo.deviceId,
-    deviceType: deviceInfo.deviceType as any,
+    deviceType: mapDeviceType(deviceInfo.deviceType),
     deviceName: deviceInfo.userAgent,
     lastLoginAt: new Date(),
     lastLoginIp: deviceInfo.ip,
@@ -184,7 +186,8 @@ export const loginByWechat = async (req: Request, res: Response) => {
       platform: deviceInfo.deviceType as any,
       deviceId: deviceInfo.deviceId,
       deviceName: deviceInfo.userAgent,
-    }
+    },
+    projectName
   );
 
   logger.info(`Wechat user logged in: ${user._id}`);
@@ -212,23 +215,21 @@ export const refreshToken = async (req: Request, res: Response) => {
   const { refreshToken } = Validator.validate(refreshTokenSchema, req.body) as RefreshTokenDto;
   const deviceInfo = req.deviceInfo!;
 
-  // 从 refreshToken 中提取 userId（这里需要先验证 refreshToken）
-  // 由于 refreshToken 是 UUID，我们需要从 Redis 中查找
-  // 这里简化处理，假设客户端会传递 userId
-  const userId = req.body.userId;
-  if (!userId) {
-    throw new BusinessError({ code: ERROR_CODES.AUTH_TOKEN_INVALID, message: '缺少用户ID' });
-  }
-
-  // 验证 refresh token
-  const tokenData = await jwtService.verifyRefreshToken(refreshToken, userId, deviceInfo.deviceId);
+  // 从 Redis 中查找 refreshToken 对应的用户信息和项目名
+  const tokenData = await jwtService.findRefreshTokenData(refreshToken);
   if (!tokenData) {
     throw new BusinessError({ code: ERROR_CODES.AUTH_TOKEN_INVALID, message: 'Refresh token 无效或已过期' });
   }
 
-  // 获取用户信息（需要从某个项目数据库获取，这里需要改进）
-  // 暂时使用 demo 项目
-  const connection = databaseManager.getConnection('demo');
+  const { userId, projectName } = tokenData;
+
+  // 验证设备 ID 是否匹配
+  if (tokenData.deviceInfo.deviceId !== deviceInfo.deviceId) {
+    throw new BusinessError({ code: ERROR_CODES.AUTH_TOKEN_INVALID, message: '设备信息不匹配' });
+  }
+
+  // 使用正确的项目数据库连接
+  const connection = databaseManager.getConnection(projectName);
   if (!connection) {
     throw new BusinessError({ code: ERROR_CODES.DATABASE_ERROR, message: '数据库连接不存在' });
   }
@@ -247,18 +248,24 @@ export const refreshToken = async (req: Request, res: Response) => {
   // 更新 refresh token 最后使用时间
   await jwtService.updateRefreshTokenLastUsed(userId, deviceInfo.deviceId);
 
-  // 生成新的 access token
+  // 生成新的 token pair（延长 refreshToken 生命周期）
   const projectRoles = Object.fromEntries(user.projectRoles);
-  const accessToken = jwtService.generateAccessToken({
-    userId: user._id.toString(),
-    globalRole: user.globalRole,
+  const tokens = await jwtService.generateTokenPair(
+    user._id.toString(),
+    user.globalRole,
     projectRoles,
-    deviceId: deviceInfo.deviceId,
-  });
+    {
+      platform: mapDeviceType(deviceInfo.deviceType),
+      deviceId: deviceInfo.deviceId,
+      deviceName: deviceInfo.userAgent,
+    },
+    projectName
+  );
 
   successResponse(res, {
-    accessToken,
-    expiresIn: 900, // 15 minutes
+    accessToken: tokens.accessToken,
+    refreshToken: tokens.refreshToken,
+    expiresIn: tokens.expiresIn,
   }, 'Token 刷新成功');
 };
 
@@ -282,7 +289,34 @@ export const logout = async (req: Request, res: Response) => {
  */
 export const getCurrentUser = async (req: Request, res: Response) => {
   const userId = req.user!.userId;
-  const projectName = req.user!.projectName;
+  const projectRoles = req.user!.projectRoles;
+
+  // 确定要使用的项目名称
+  let projectName: string;
+
+  // 从 header 中获取项目名称
+  const requestedProject = req.headers['x-project-name'] as string;
+
+  if (requestedProject) {
+    // 验证用户是否有该项目的权限
+    if (!projectRoles[requestedProject]) {
+      throw new BusinessError({
+        code: ERROR_CODES.AUTH_FORBIDDEN,
+        message: `您没有访问项目 ${requestedProject} 的权限`
+      });
+    }
+    projectName = requestedProject;
+  } else {
+    // 如果没有指定项目，使用用户的第一个项目
+    const projects = Object.keys(projectRoles);
+    if (projects.length === 0) {
+      throw new BusinessError({
+        code: ERROR_CODES.AUTH_FORBIDDEN,
+        message: '您没有任何项目权限'
+      });
+    }
+    projectName = projects[0];
+  }
 
   // 获取项目数据库连接
   const connection = databaseManager.getConnection(projectName);
@@ -297,7 +331,7 @@ export const getCurrentUser = async (req: Request, res: Response) => {
     throw new BusinessError({ code: ERROR_CODES.AUTH_USER_NOT_FOUND, message: '用户不存在' });
   }
 
-  const projectRoles = Object.fromEntries(user.projectRoles);
+  const userProjectRoles = Object.fromEntries(user.projectRoles);
 
   successResponse(res, {
     id: user._id.toString(),
@@ -306,7 +340,8 @@ export const getCurrentUser = async (req: Request, res: Response) => {
     nickname: user.nickname,
     avatarUrl: user.avatarUrl,
     globalRole: user.globalRole,
-    projectRoles,
+    projectRoles: userProjectRoles,
+    currentProject: projectName,
     status: user.status,
     lastLoginAt: user.lastLoginAt,
     createdAt: user.createdAt,

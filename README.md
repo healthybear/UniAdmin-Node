@@ -6,6 +6,9 @@
 
 - ✅ **多项目架构** - 支持多个项目独立接入，数据完全隔离
 - ✅ **TypeScript** - 完整的类型安全支持
+- ✅ **认证鉴权** - JWT + Redis 会话管理，支持手机号和微信登录
+- ✅ **多设备管理** - 支持多设备登录和设备管理
+- ✅ **角色权限** - 全局角色和项目级角色权限控制
 - ✅ **RESTful API** - 标准的 RESTful 风格接口
 - ✅ **统一响应格式** - 标准化的成功/错误响应
 - ✅ **日志系统** - Winston 日志，支持文件分割和敏感信息脱敏
@@ -19,6 +22,8 @@
 - **框架**: Express 5.x
 - **语言**: TypeScript 6.x
 - **数据库**: MongoDB (Mongoose 9.x)
+- **缓存**: Redis (ioredis 5.x)
+- **认证**: JWT (jsonwebtoken 9.x)
 - **验证**: Zod 4.x
 - **日志**: Winston 3.x
 - **安全**: Helmet, CORS, Compression
@@ -70,11 +75,45 @@ pnpm install
 复制 `.env.example` 为 `.env` 并配置：
 
 ```env
+# 环境配置
 NODE_ENV=development
 PORT=3000
+
+# MongoDB 连接地址
 MONGODB_URI=mongodb://localhost:27017
+
+# Redis 配置
+REDIS_HOST=localhost
+REDIS_PORT=6379
+REDIS_PASSWORD=
+REDIS_DB=0
+
+# JWT 配置
+JWT_SECRET=your-super-secret-jwt-key-at-least-32-characters-long
+JWT_ACCESS_TOKEN_EXPIRES_IN=15m
+JWT_REFRESH_TOKEN_EXPIRES_IN=7d
+
+# 短信服务配置（开发环境可使用 mock）
+SMS_PROVIDER=mock
+SMS_ACCESS_KEY_ID=
+SMS_ACCESS_KEY_SECRET=
+SMS_SIGN_NAME=
+SMS_TEMPLATE_CODE=
+
+# 微信小程序配置
+WECHAT_APP_ID=
+WECHAT_APP_SECRET=
+
+# 日志配置
 LOG_LEVEL=debug
 ```
+
+**重要配置说明：**
+
+- `JWT_SECRET`: 生产环境必须使用强随机字符串（至少 32 字符）
+- `REDIS_HOST/PORT`: Redis 服务器地址和端口
+- `SMS_PROVIDER`: 短信服务提供商（mock/aliyun/tencent），开发环境使用 mock
+- `WECHAT_APP_ID/SECRET`: 微信小程序的 AppID 和 AppSecret
 
 ### 3. 启动开发服务器
 
@@ -90,6 +129,148 @@ pnpm start
 ```
 
 ## API 文档
+
+### 认证接口
+
+#### 发送验证码
+
+```
+POST /api/auth/send-code
+Content-Type: application/json
+
+{
+  "phone": "13800138000"
+}
+```
+
+#### 手机号登录
+
+```
+POST /api/auth/login/phone
+Content-Type: application/json
+X-Device-Id: device-uuid
+X-Device-Type: ios
+
+{
+  "phone": "13800138000",
+  "code": "123456",
+  "projectName": "demo"
+}
+```
+
+响应示例：
+```json
+{
+  "code": 0,
+  "message": "登录成功",
+  "data": {
+    "accessToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+    "refreshToken": "550e8400-e29b-41d4-a716-446655440000",
+    "expiresIn": 900,
+    "user": {
+      "id": "507f1f77bcf86cd799439011",
+      "phone": "13800138000",
+      "nickname": "用户昵称",
+      "globalRole": "user",
+      "projectRoles": {
+        "demo": "member"
+      },
+      "status": "active"
+    }
+  },
+  "timestamp": 1714348800000
+}
+```
+
+#### 微信小程序登录
+
+```
+POST /api/auth/login/wechat
+Content-Type: application/json
+X-Device-Id: device-uuid
+X-Device-Type: wechat
+
+{
+  "code": "wx-login-code",
+  "projectName": "demo"
+}
+```
+
+#### 刷新 Token
+
+```
+POST /api/auth/refresh
+Content-Type: application/json
+X-Device-Id: device-uuid
+
+{
+  "refreshToken": "550e8400-e29b-41d4-a716-446655440000",
+  "userId": "507f1f77bcf86cd799439011"
+}
+```
+
+#### 登出
+
+```
+POST /api/auth/logout
+Authorization: Bearer <access-token>
+X-Device-Id: device-uuid
+```
+
+#### 获取当前用户信息
+
+```
+GET /api/auth/me?projectName=demo
+Authorization: Bearer <access-token>
+```
+
+### 设备管理接口
+
+#### 获取登录设备列表
+
+```
+GET /api/devices
+Authorization: Bearer <access-token>
+X-Device-Id: device-uuid
+```
+
+响应示例：
+```json
+{
+  "code": 0,
+  "message": "获取设备列表成功",
+  "data": {
+    "devices": [
+      {
+        "deviceId": "device-uuid-1",
+        "platform": "ios",
+        "deviceName": "iPhone 13",
+        "createdAt": "2024-05-01T10:00:00.000Z",
+        "lastUsedAt": "2024-05-06T08:30:00.000Z",
+        "isCurrent": true
+      }
+    ],
+    "total": 1
+  },
+  "timestamp": 1714348800000
+}
+```
+
+#### 踢出指定设备
+
+```
+DELETE /api/devices/:deviceId
+Authorization: Bearer <access-token>
+X-Device-Id: device-uuid
+```
+
+#### 踢出所有其他设备
+
+```
+DELETE /api/devices
+Authorization: Bearer <access-token>
+X-Device-Id: device-uuid
+```
 
 ### 健康检查
 
@@ -205,10 +386,27 @@ DELETE /api/v1/demo/users/:id
 - `0` - 成功
 - `1` - 未知错误
 - `2` - 参数验证失败
+- `1000-1099` - 认证相关错误
+  - `1001` - 未授权
+  - `1002` - 令牌无效
+  - `1003` - 令牌过期
+  - `1004` - 权限不足
+  - `1005` - 用户不存在
+  - `1006` - 用户已被封禁
+- `1100-1199` - 验证码相关错误
+  - `1101` - 验证码无效
+  - `1102` - 验证码已过期
+  - `1103` - 验证码错误次数过多
+  - `1104` - 发送验证码过于频繁
+- `1200-1299` - 微信登录相关错误
+  - `1201` - 微信登录失败
+  - `1202` - 微信 code 无效
 - `1000-1999` - 用户相关错误
 - `2000-2999` - 订单相关错误
 - `3000-3999` - 商品相关错误
-- `4000-4999` - 权限相关错误
+- `4000-4099` - 设备管理相关错误
+  - `4001` - 设备不存在
+  - `4002` - 无法踢出当前设备
 - `5000-5999` - 请求相关错误
 
 ## 新项目接入指南
@@ -287,6 +485,40 @@ await databaseManager.connect(yourProjectConfig.projectName, {
 - 使用 Zod 进行参数验证
 - 错误使用 `BusinessError` 抛出
 - 响应使用 `successResponse` 返回
+
+### 认证中间件使用
+
+在需要认证的路由中使用认证中间件：
+
+```typescript
+import { authenticate, requireRole, requireProjectRole } from '../shared/auth/middlewares';
+
+// 需要登录
+router.get('/profile', authenticate, getProfile);
+
+// 需要特定全局角色
+router.delete('/users/:id', authenticate, requireRole('admin'), deleteUser);
+
+// 需要特定项目角色
+router.post('/projects/:projectId/posts', 
+  authenticate, 
+  requireProjectRole('projectId', ['admin', 'editor']), 
+  createPost
+);
+
+// 可选认证（登录和未登录都可访问）
+router.get('/posts', optionalAuthenticate, getPosts);
+```
+
+**可用的认证中间件：**
+
+- `authenticate` - 必须登录，验证 JWT token
+- `optionalAuthenticate` - 可选登录，有 token 则验证
+- `requireRole(...roles)` - 检查全局角色
+- `requireProjectRole(projectId, roles)` - 检查项目角色
+- `requireSuperAdmin` - 仅超级管理员
+- `requireAdmin` - 管理员或超级管理员
+- `extractDeviceInfo` - 提取设备信息（登录接口需要）
 
 ## License
 

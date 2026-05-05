@@ -28,6 +28,16 @@ export enum LoginMethod {
 }
 
 /**
+ * 设备类型枚举
+ */
+export enum DeviceType {
+  IOS = 'ios',
+  ANDROID = 'android',
+  WEB = 'web',
+  MINIPROGRAM = 'miniprogram',
+}
+
+/**
  * 设备信息接口
  */
 export interface IDevice {

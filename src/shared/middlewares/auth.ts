@@ -4,6 +4,7 @@ import { BusinessError } from '../errors/BusinessError';
 import { ERROR_CODES } from '../constants/errorCodes';
 import { GlobalRole } from '../types/auth.types';
 import { logger } from '../utils/logger';
+import { AccessTokenPayload } from '../auth/types/token.types';
 
 /**
  * 扩展 Express Request 类型，添加用户信息
@@ -11,11 +12,7 @@ import { logger } from '../utils/logger';
 declare global {
   namespace Express {
     interface Request {
-      user?: {
-        userId: string;
-        projectName: string;
-        role: GlobalRole;
-      };
+      user?: AccessTokenPayload;
       deviceInfo?: {
         deviceId: string;
         deviceType: string;
@@ -25,18 +22,6 @@ declare global {
     }
   }
 }
-
-/**
- * 从请求路径中提取项目名称
- */
-const extractProjectFromPath = (path: string): string | undefined => {
-  // 匹配 /api/{projectName}/... 格式
-  const match = path.match(/^\/api\/([^\/]+)\//);
-  if (match && match[1] !== 'auth' && match[1] !== 'health') {
-    return match[1];
-  }
-  return undefined;
-};
 
 /**
  * JWT 认证中间件
@@ -55,7 +40,7 @@ export const authenticate = async (req: Request, _res: Response, next: NextFunct
     const token = authHeader.substring(7);
 
     // 验证 token
-    const payload = await jwtService.verifyAccessToken(token);
+    const payload = jwtService.verifyAccessToken(token);
 
     if (!payload) {
       throw new BusinessError({
@@ -64,23 +49,8 @@ export const authenticate = async (req: Request, _res: Response, next: NextFunct
       });
     }
 
-    // 从请求路径提取项目名称
-    const projectName = extractProjectFromPath(req.path);
-
-    // 确定用户角色：优先使用项目角色，否则使用全局角色
-    let role: GlobalRole;
-    if (projectName && payload.projectRoles[projectName]) {
-      role = payload.projectRoles[projectName] as GlobalRole;
-    } else {
-      role = payload.globalRole as GlobalRole;
-    }
-
     // 将用户信息附加到请求对象
-    req.user = {
-      userId: payload.userId,
-      projectName: projectName || '',
-      role,
-    };
+    req.user = payload;
 
     next();
   } catch (error) {
@@ -112,7 +82,7 @@ export const requireRole = (...roles: GlobalRole[]) => {
       );
     }
 
-    if (!roles.includes(req.user.role)) {
+    if (!roles.includes(req.user.globalRole as GlobalRole)) {
       return next(
         new BusinessError({
           code: ERROR_CODES.AUTH_FORBIDDEN,
@@ -139,11 +109,12 @@ export const requireProject = (projectName: string) => {
       );
     }
 
-    if (req.user.projectName !== projectName) {
+    const userProjectRole = req.user.projectRoles?.[projectName];
+    if (!userProjectRole) {
       return next(
         new BusinessError({
           code: ERROR_CODES.AUTH_FORBIDDEN,
-          message: `无权访问项目 ${projectName}，当前项目：${req.user.projectName}`,
+          message: `无权访问项目 ${projectName}`,
         })
       );
     }

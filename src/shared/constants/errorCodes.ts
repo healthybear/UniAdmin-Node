@@ -124,3 +124,21 @@ export const ERROR_MESSAGES: Record<number, string> = {
   [ERROR_CODES.RATE_LIMIT_EXCEEDED]: '请求过于频繁',
   [ERROR_CODES.RESOURCE_NOT_FOUND]: '资源不存在',
 };
+
+// 认证错误码结构化定义
+export const AUTH_ERROR_CODES = {
+  UNAUTHORIZED: { code: ERROR_CODES.UNAUTHORIZED, message: '未授权' },
+  FORBIDDEN: { code: ERROR_CODES.FORBIDDEN, message: '禁止访问' },
+  ACCESS_TOKEN_INVALID: { code: ERROR_CODES.AUTH_TOKEN_INVALID, message: '无效的认证令牌' },
+  ACCESS_TOKEN_EXPIRED: { code: ERROR_CODES.AUTH_TOKEN_EXPIRED, message: '认证令牌已过期' },
+  REFRESH_TOKEN_INVALID: { code: ERROR_CODES.INVALID_TOKEN, message: '无效的刷新令牌' },
+  INSUFFICIENT_ROLE: { code: ERROR_CODES.FORBIDDEN, message: '角色权限不足' },
+  INSUFFICIENT_PROJECT_ROLE: { code: ERROR_CODES.FORBIDDEN, message: '项目权限不足' },
+  USER_BANNED: { code: ERROR_CODES.AUTH_USER_BANNED, message: '用户已被封禁' },
+  INVALID_PHONE: { code: ERROR_CODES.INVALID_PARAMETER, message: '手机号格式错误' },
+  SMS_SEND_TOO_FREQUENT: { code: ERROR_CODES.SMS_SEND_TOO_FREQUENT, message: '短信发送过于频繁' },
+  SMS_CODE_INVALID: { code: ERROR_CODES.SMS_CODE_INVALID, message: '验证码错误' },
+  SMS_CODE_EXPIRED: { code: ERROR_CODES.SMS_CODE_EXPIRED, message: '验证码已过期' },
+  WECHAT_LOGIN_FAILED: { code: ERROR_CODES.WECHAT_LOGIN_FAILED, message: '微信登录失败' },
+  WECHAT_CODE_INVALID: { code: ERROR_CODES.WECHAT_CODE_INVALID, message: '微信授权码无效' },
+};
