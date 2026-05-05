@@ -2,10 +2,14 @@ import { createApp } from './app';
 import config from './config';
 import logger from './shared/utils/logger';
 import { databaseManager } from './shared/database';
+import { redisManager } from './shared/redis';
 import { demoConfig } from './projects/demo/config';
 
 async function startServer() {
   try {
+    // 初始化 Redis 连接
+    await redisManager.connect();
+
     // 初始化 demo 项目数据库连接
     const demoDbUri = `${config.database.uri}/${demoConfig.database.name}`;
     await databaseManager.connect(demoConfig.projectName, {
@@ -30,8 +34,11 @@ async function startServer() {
         logger.info('HTTP server closed');
 
         try {
-          await databaseManager.disconnectAll();
-          logger.info('All database connections closed');
+          await Promise.all([
+            databaseManager.disconnectAll(),
+            redisManager.disconnect(),
+          ]);
+          logger.info('All connections closed');
           process.exit(0);
         } catch (error) {
           logger.error('Error during graceful shutdown', { error });

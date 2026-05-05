@@ -2,7 +2,13 @@
   "permissions": {
     "allow": [
       "Bash(npm install *)",
-      "Bash(pnpm install *)"
+      "Bash(pnpm install *)",
+      "Bash(node .claude/skills/openspec/bin/cli.js list --json)",
+      "Bash(openspec new *)",
+      "Bash(openspec status *)",
+      "Bash(openspec instructions *)",
+      "Bash(openspec list *)",
+      "Bash([ -f \"openspec/specs/$spec/spec.md\" ])"
     ]
   }
 }

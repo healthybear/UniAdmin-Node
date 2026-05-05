@@ -1,5 +1,6 @@
 import { Router, Request, Response } from 'express';
 import { databaseManager } from '../shared/database';
+import { redisManager } from '../shared/redis';
 import { successResponse } from '../shared/utils/response';
 import { asyncHandler } from '../shared/utils/asyncHandler';
 
@@ -18,6 +19,7 @@ router.get(
       timestamp: Date.now(),
       uptime: process.uptime(),
       database: await databaseManager.getHealthStatus(),
+      redis: await redisManager.getHealthStatus(),
     };
 
     successResponse(res, health, 'Service is healthy');
