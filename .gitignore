@@ -1,33 +1,113 @@
 # Dependencies
 node_modules/
-pnpm-lock.yaml
+.pnp
+.pnp.js
 
 # Build output
 dist/
+build/
 *.tsbuildinfo
+*.js.map
 
 # Environment variables
 .env
 .env.local
 .env.*.local
+.env.development.local
+.env.test.local
+.env.production.local
 
 # Logs
 logs/
 *.log
 npm-debug.log*
 pnpm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+lerna-debug.log*
 
-# IDE
-.vscode/
+# Testing
+coverage/
+.nyc_output/
+*.lcov
+.jest/
+
+# IDE - VSCode
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+
+# IDE - JetBrains
 .idea/
+*.iml
+*.iws
+*.ipr
+out/
+
+# IDE - Vim
 *.swp
 *.swo
 *~
+.*.sw?
 
-# OS
+# IDE - Emacs
+*~
+\#*\#
+/.emacs.desktop
+/.emacs.desktop.lock
+*.elc
+
+# OS - macOS
 .DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# OS - Windows
 Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+ehthumbs_vista.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# OS - Linux
+.directory
+.Trash-*
 
 # Temporary files
 *.tmp
+*.temp
 .cache/
+.temp/
+.tmp/
+
+# Debug & Profiling
+*.cpuprofile
+*.heapprofile
+*.heapsnapshot
+.vscode-test/
+
+# Redis
+dump.rdb
+*.rdb
+
+# MongoDB
+*.lock
+
+# AI Tools
+.cursor/
+.continue/
+.claude/
+.codex/
+.github/copilot/
+.aider*
+
+# Misc
+.eslintcache
+.stylelintcache
+*.seed
+*.pid
+*.pid.lock
