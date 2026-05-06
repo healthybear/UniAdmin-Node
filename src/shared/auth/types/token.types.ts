@@ -1,5 +1,16 @@
 /**
+ * Token 相关类型定义
+ *
+ * 定义 JWT Token 和设备信息的数据结构
+ *
+ * @author guojianhong
+ * @created 2025-01-XX
+ * @copyright Copyright (c) 2025
+ */
+
+/**
  * 设备信息接口
+ * 记录用户登录设备的详细信息
  */
 export interface DeviceInfo {
   platform: 'ios' | 'android' | 'web' | 'miniprogram';

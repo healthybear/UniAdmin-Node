@@ -1,3 +1,14 @@
+/**
+ * Demo 项目用户模型
+ *
+ * 定义 Demo 项目的用户数据模型
+ * 使用 Proxy 模式动态获取数据库连接
+ *
+ * @author guojianhong
+ * @created 2025-01-XX
+ * @copyright Copyright (c) 2025
+ */
+
 import { Schema, Document, Model } from 'mongoose';
 import { databaseManager } from '../../../shared/database';
 import { demoConfig } from '../config';

@@ -1,3 +1,14 @@
+/**
+ * 认证中间件
+ *
+ * 提供 JWT Token 验证和用户身份认证功能
+ * 支持必需认证和可选认证两种模式
+ *
+ * @author guojianhong
+ * @created 2025-01-XX
+ * @copyright Copyright (c) 2025
+ */
+
 import type { Request, Response, NextFunction } from 'express';
 import { jwtService } from '../services/jwt.service';
 import { logger } from '../../utils/logger';

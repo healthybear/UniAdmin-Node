@@ -1,3 +1,15 @@
+/**
+ * HTTP 状态码常量
+ *
+ * 定义常用的 HTTP 状态码
+ * 用于统一 API 响应的状态码
+ *
+ * @author guojianhong
+ * @created 2025-01-XX
+ * @copyright Copyright (c) 2025
+ */
+
+/** HTTP 状态码定义 */
 export const HTTP_STATUS = {
   OK: 200,
   CREATED: 201,

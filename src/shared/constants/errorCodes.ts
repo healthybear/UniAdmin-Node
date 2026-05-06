@@ -1,3 +1,15 @@
+/**
+ * 错误代码常量
+ *
+ * 定义系统中所有的错误代码和错误消息
+ * 按功能模块分类，便于维护和查找
+ *
+ * @author guojianhong
+ * @created 2025-01-XX
+ * @copyright Copyright (c) 2025
+ */
+
+/** 错误代码定义 */
 export const ERROR_CODES = {
   // 系统错误 (0-999)
   SUCCESS: 0,

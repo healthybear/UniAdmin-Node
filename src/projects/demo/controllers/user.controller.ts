@@ -1,3 +1,14 @@
+/**
+ * Demo 项目用户控制器
+ *
+ * 处理用户相关的 HTTP 请求
+ * 包括用户的增删改查接口
+ *
+ * @author guojianhong
+ * @created 2025-01-XX
+ * @copyright Copyright (c) 2025
+ */
+
 import { Request, Response, RequestHandler } from 'express';
 import { userService } from '../services/user.service';
 import { createUserSchema, updateUserSchema, getUserQuerySchema } from '../types/user.types';

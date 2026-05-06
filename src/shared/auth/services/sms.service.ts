@@ -1,3 +1,14 @@
+/**
+ * 短信验证码服务
+ *
+ * 提供短信验证码的发送、验证和管理功能
+ * 支持多种短信服务商（阿里云、腾讯云、Mock）
+ *
+ * @author guojianhong
+ * @created 2025-01-XX
+ * @copyright Copyright (c) 2025
+ */
+
 import config from '../../../config';
 import { redisManager } from '../../redis';
 import { logger } from '../../utils/logger';
@@ -5,14 +16,32 @@ import { BusinessError } from '../../errors/BusinessError';
 import { ERROR_CODES } from '../../constants/errorCodes';
 import { SmsCodeData, SmsSendResult } from '../types/sms.types';
 
+/**
+ * 短信服务类
+ *
+ * 管理短信验证码的完整生命周期：
+ * - 生成和发送验证码
+ * - 验证码校验和尝试次数限制
+ * - 发送频率控制（60秒冷却时间）
+ * - 验证码有效期管理（5分钟）
+ */
 class SmsService {
+  /** 验证码长度 */
   private readonly codeLength: number = 6;
+  /** 验证码有效期（秒） */
   private readonly codeExpiresIn: number = 300; // 5 minutes
+  /** 最大验证尝试次数 */
   private readonly maxAttempts: number = 5;
+  /** 发送间隔（秒） */
   private readonly sendInterval: number = 60; // 60 seconds
 
   /**
    * 发送验证码
+   * 生成并发送短信验证码，包含频率限制检查
+   *
+   * @param phone - 手机号
+   * @throws {BusinessError} SMS_SEND_TOO_FREQUENT - 发送过于频繁
+   * @throws {BusinessError} SMS_SEND_FAILED - 短信发送失败
    */
   async sendVerificationCode(phone: string): Promise<void> {
     // 检查发送频率限制
@@ -46,6 +75,13 @@ class SmsService {
 
   /**
    * 验证验证码
+   * 校验用户输入的验证码是否正确，包含尝试次数限制
+   *
+   * @param phone - 手机号
+   * @param code - 验证码
+   * @throws {BusinessError} SMS_CODE_EXPIRED - 验证码已过期或不存在
+   * @throws {BusinessError} SMS_CODE_MAX_ATTEMPTS - 尝试次数过多
+   * @throws {BusinessError} SMS_CODE_INVALID - 验证码错误
    */
   async verifyCode(phone: string, code: string): Promise<void> {
     const codeData = await this.getCode(phone);
@@ -82,6 +118,10 @@ class SmsService {
 
   /**
    * 检查是否可以发送验证码
+   * 根据发送间隔限制判断是否允许发送新的验证码
+   *
+   * @param phone - 手机号
+   * @returns 是否可以发送
    */
   async canSendCode(phone: string): Promise<boolean> {
     try {
@@ -104,6 +144,10 @@ class SmsService {
 
   /**
    * 获取发送冷却时间（秒）
+   * 计算距离下次可发送还需等待的秒数
+   *
+   * @param phone - 手机号
+   * @returns 剩余冷却时间（秒）
    */
   async getSendCooldown(phone: string): Promise<number> {
     try {
@@ -121,6 +165,9 @@ class SmsService {
 
   /**
    * 生成验证码
+   * 生成指定长度的随机数字验证码
+   *
+   * @returns 验证码字符串
    */
   private generateCode(): string {
     const min = Math.pow(10, this.codeLength - 1);
@@ -130,6 +177,11 @@ class SmsService {
 
   /**
    * 存储验证码到 Redis
+   * 将验证码及其元数据存储到 Redis，设置过期时间
+   *
+   * @param phone - 手机号
+   * @param code - 验证码
+   * @throws {Error} Redis 存储失败时抛出异常
    */
   private async storeCode(phone: string, code: string): Promise<void> {
     try {
@@ -152,6 +204,10 @@ class SmsService {
 
   /**
    * 获取验证码数据
+   * 从 Redis 中获取验证码及其元数据
+   *
+   * @param phone - 手机号
+   * @returns 验证码数据，不存在返回 null
    */
   private async getCode(phone: string): Promise<SmsCodeData | null> {
     try {
@@ -172,6 +228,9 @@ class SmsService {
 
   /**
    * 删除验证码
+   * 从 Redis 中删除验证码数据
+   *
+   * @param phone - 手机号
    */
   private async deleteCode(phone: string): Promise<void> {
     try {
@@ -185,6 +244,10 @@ class SmsService {
 
   /**
    * 增加尝试次数
+   * 验证失败时增加尝试计数，并更新 Redis 中的数据
+   *
+   * @param phone - 手机号
+   * @param codeData - 当前验证码数据
    */
   private async incrementAttempts(phone: string, codeData: SmsCodeData): Promise<void> {
     try {
@@ -201,6 +264,11 @@ class SmsService {
 
   /**
    * 发送短信（根据配置选择不同的服务商）
+   * 根据配置的短信服务商调用相应的发送方法
+   *
+   * @param phone - 手机号
+   * @param code - 验证码
+   * @returns 发送结果
    */
   private async sendSms(phone: string, code: string): Promise<SmsSendResult> {
     const provider = config.sms.provider;
@@ -219,6 +287,11 @@ class SmsService {
 
   /**
    * Mock 短信发送（开发环境）
+   * 模拟短信发送，用于开发和测试环境
+   *
+   * @param phone - 手机号
+   * @param code - 验证码
+   * @returns 发送结果
    */
   private async sendMockSms(phone: string, code: string): Promise<SmsSendResult> {
     logger.info(`[MOCK SMS] Phone: ${this.maskPhone(phone)}, Code: ${code}`);
@@ -231,6 +304,11 @@ class SmsService {
 
   /**
    * 阿里云短信发送
+   * 通过阿里云短信服务发送验证码（待实现）
+   *
+   * @param phone - 手机号
+   * @param code - 验证码
+   * @returns 发送结果
    */
   private async sendAliyunSms(phone: string, code: string): Promise<SmsSendResult> {
     // TODO: 实现阿里云短信发送
@@ -240,6 +318,11 @@ class SmsService {
 
   /**
    * 腾讯云短信发送
+   * 通过腾讯云短信服务发送验证码（待实现）
+   *
+   * @param phone - 手机号
+   * @param code - 验证码
+   * @returns 发送结果
    */
   private async sendTencentSms(phone: string, code: string): Promise<SmsSendResult> {
     // TODO: 实现腾讯云短信发送
@@ -249,6 +332,10 @@ class SmsService {
 
   /**
    * 生成 SMS Code Redis Key
+   * 构造 Redis 中存储验证码的键名
+   *
+   * @param phone - 手机号
+   * @returns Redis 键名，格式为 "sms:code:phone"
    */
   private getSmsCodeKey(phone: string): string {
     return `sms:code:${phone}`;
@@ -256,6 +343,10 @@ class SmsService {
 
   /**
    * 手机号脱敏
+   * 将手机号中间4位替换为星号，保护隐私
+   *
+   * @param phone - 手机号
+   * @returns 脱敏后的手机号，格式为 "138****5678"
    */
   private maskPhone(phone: string): string {
     if (phone.length !== 11) {

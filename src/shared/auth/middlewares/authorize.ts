@@ -1,3 +1,14 @@
+/**
+ * 授权中间件
+ *
+ * 提供基于角色的访问控制（RBAC）中间件
+ * 支持全局角色和项目级角色的权限验证
+ *
+ * @author guojianhong
+ * @created 2025-01-XX
+ * @copyright Copyright (c) 2025
+ */
+
 import type { Request, Response, NextFunction } from 'express';
 import { HTTP_STATUS } from '../../constants/httpStatus';
 import { AUTH_ERROR_CODES } from '../../constants/errorCodes';

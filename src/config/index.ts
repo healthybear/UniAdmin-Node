@@ -1,3 +1,14 @@
+/**
+ * 配置管理模块
+ *
+ * 根据运行环境加载相应的配置文件
+ * 并从环境变量中读取敏感配置信息
+ *
+ * @author guojianhong
+ * @created 2025-01-XX
+ * @copyright Copyright (c) 2025
+ */
+
 import dotenv from 'dotenv';
 import { envSchema } from './validation';
 import defaultConfig from './default';

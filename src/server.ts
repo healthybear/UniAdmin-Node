@@ -1,3 +1,14 @@
+/**
+ * 服务器启动入口
+ *
+ * 初始化数据库和 Redis 连接，启动 HTTP 服务器
+ * 处理优雅关闭和异常捕获
+ *
+ * @author guojianhong
+ * @created 2025-01-XX
+ * @copyright Copyright (c) 2025
+ */
+
 import { createApp } from './app';
 import config from './config';
 import logger from './shared/utils/logger';

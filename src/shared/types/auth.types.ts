@@ -1,3 +1,10 @@
+/**
+ * 认证授权类型定义
+ *
+ * 定义认证授权相关的枚举、接口和 Zod 验证 Schema
+ * 包括用户角色、账号状态、登录方式、设备信息等
+ */
+
 import { z } from 'zod';
 
 /**
@@ -41,10 +48,15 @@ export enum DeviceType {
  * 设备信息接口
  */
 export interface IDevice {
+  /** 设备唯一标识 */
   deviceId: string;
+  /** 设备类型 */
   deviceType: 'ios' | 'android' | 'web' | 'miniprogram';
+  /** 设备名称 */
   deviceName?: string;
+  /** 最后登录时间 */
   lastLoginAt: Date;
+  /** 最后登录 IP */
   lastLoginIp?: string;
 }
 
@@ -59,9 +71,13 @@ export interface IProjectRole {
  * 微信信息接口
  */
 export interface IWechatInfo {
+  /** 微信 OpenID */
   openid: string;
+  /** 微信 UnionID */
   unionid?: string;
+  /** 微信昵称 */
   nickname?: string;
+  /** 微信头像 URL */
   avatarUrl?: string;
 }
 
@@ -138,20 +154,30 @@ export const changePasswordSchema = z.object({
 
 // ============ TypeScript 类型推导 ============
 
+/** 手机号登录输入类型 */
 export type PhoneLoginInput = z.infer<typeof phoneLoginSchema>;
+/** 微信登录输入类型 */
 export type WechatLoginInput = z.infer<typeof wechatLoginSchema>;
+/** 密码登录输入类型 */
 export type PasswordLoginInput = z.infer<typeof passwordLoginSchema>;
+/** 发送验证码输入类型 */
 export type SendSmsCodeInput = z.infer<typeof sendSmsCodeSchema>;
+/** 刷新 Token 输入类型 */
 export type RefreshTokenInput = z.infer<typeof refreshTokenSchema>;
+/** 设置密码输入类型 */
 export type SetPasswordInput = z.infer<typeof setPasswordSchema>;
+/** 修改密码输入类型 */
 export type ChangePasswordInput = z.infer<typeof changePasswordSchema>;
 
 /**
  * Token 载荷接口
  */
 export interface ITokenPayload {
+  /** 用户 ID */
   userId: string;
+  /** 项目名称 */
   projectName?: string;
+  /** 角色 */
   role?: string;
 }
 
@@ -159,16 +185,27 @@ export interface ITokenPayload {
  * 登录响应接口
  */
 export interface ILoginResponse {
+  /** 访问令牌 */
   accessToken: string;
+  /** 刷新令牌 */
   refreshToken: string;
+  /** 过期时间（秒） */
   expiresIn: number;
+  /** 用户信息 */
   user: {
+    /** 用户 ID */
     id: string;
+    /** 手机号 */
     phone?: string;
+    /** 昵称 */
     nickname?: string;
+    /** 头像 URL */
     avatarUrl?: string;
+    /** 全局角色 */
     globalRole: GlobalRole;
+    /** 项目角色映射 */
     projectRoles: IProjectRole;
+    /** 账号状态 */
     status: AccountStatus;
   };
 }

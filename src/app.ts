@@ -1,3 +1,14 @@
+/**
+ * Express 应用配置
+ *
+ * 创建和配置 Express 应用实例
+ * 注册中间件、路由和错误处理器
+ *
+ * @author guojianhong
+ * @created 2025-01-XX
+ * @copyright Copyright (c) 2025
+ */
+
 import express, { Application } from 'express';
 import helmet from 'helmet';
 import cors from 'cors';

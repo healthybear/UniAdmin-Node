@@ -1,3 +1,14 @@
+/**
+ * 设备管理控制器
+ *
+ * 处理用户设备管理相关的业务逻辑
+ * 包括获取设备列表、踢出设备等功能
+ *
+ * @author guojianhong
+ * @created 2025-01-XX
+ * @copyright Copyright (c) 2025
+ */
+
 import { Request, Response } from 'express';
 import { jwtService } from '../shared/auth/services/jwt.service';
 import { successResponse } from '../shared/utils/response';

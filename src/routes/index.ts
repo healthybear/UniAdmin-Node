@@ -1,3 +1,14 @@
+/**
+ * 主路由配置
+ *
+ * 统一注册所有 API 路由
+ * 包括健康检查、认证、设备管理和项目路由
+ *
+ * @author guojianhong
+ * @created 2025-01-XX
+ * @copyright Copyright (c) 2025
+ */
+
 import { Router } from 'express';
 import healthRoutes from './health.routes';
 import authRoutes from './auth.routes';

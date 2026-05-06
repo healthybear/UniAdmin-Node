@@ -1,3 +1,10 @@
+/**
+ * 日志工具
+ *
+ * 基于 winston 实现的日志系统，支持控制台输出和文件记录
+ * 自动脱敏敏感字段，支持日志轮转和分级记录
+ */
+
 import winston from 'winston';
 import DailyRotateFile from 'winston-daily-rotate-file';
 import path from 'path';
@@ -6,7 +13,13 @@ import config from '../../config';
 // 敏感字段列表
 const SENSITIVE_FIELDS = ['password', 'token', 'accessToken', 'refreshToken', 'secret', 'apiKey'];
 
-// 脱敏函数
+/**
+ * 脱敏函数
+ * 递归遍历对象，将敏感字段的值替换为 '***'
+ *
+ * @param obj - 需要脱敏的对象
+ * @returns 脱敏后的对象
+ */
 function sanitize(obj: any): any {
   if (obj === null || obj === undefined) {
     return obj;

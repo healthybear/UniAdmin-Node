@@ -1,3 +1,14 @@
+/**
+ * Demo 项目用户服务
+ *
+ * 处理用户相关的业务逻辑
+ * 包括用户的增删改查操作
+ *
+ * @author guojianhong
+ * @created 2025-01-XX
+ * @copyright Copyright (c) 2025
+ */
+
 import { User, IUser } from '../models/User';
 import { CreateUserInput, UpdateUserInput, GetUserQuery, UserResponse } from '../types/user.types';
 import { BusinessError } from '../../../shared/errors/BusinessError';

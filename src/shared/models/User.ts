@@ -1,3 +1,14 @@
+/**
+ * 用户数据模型
+ *
+ * 定义用户的 Mongoose Schema 和模型
+ * 支持手机号登录、微信登录、多设备管理和项目级角色
+ *
+ * @author guojianhong
+ * @created 2025-01-XX
+ * @copyright Copyright (c) 2025
+ */
+
 import { Schema, Document, Model, Connection } from 'mongoose';
 import bcrypt from 'bcryptjs';
 import {

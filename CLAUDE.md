@@ -29,6 +29,53 @@
 - 所有异步操作使用 async/await
 - 中间件使用 asyncHandler 包装以处理异常
 
+### 代码注释规范
+
+**所有新增代码和配置文件都必须包含适当的注释。**
+
+#### 注释原则
+- **文件头注释**: 每个文件开头说明文件用途和主要功能
+- **类/接口注释**: 说明类或接口的职责和使用场景
+- **方法注释**: 说明方法的功能、参数、返回值和可能的异常
+- **复杂逻辑注释**: 对非显而易见的业务逻辑或算法进行说明
+- **配置注释**: 配置文件中每个配置项都要说明用途和可选值
+
+#### 注释示例
+
+```typescript
+/**
+ * 用户认证服务
+ * 
+ * 提供 JWT token 的生成、验证和刷新功能
+ * 支持 Access Token 和 Refresh Token 双 token 机制
+ */
+class JWTService {
+  /**
+   * 生成 Access Token
+   * 
+   * @param user - 用户对象
+   * @returns JWT token 字符串
+   * @throws {Error} 当 JWT_SECRET 未配置时抛出错误
+   */
+  generateAccessToken(user: IUser): string {
+    // 实现代码...
+  }
+}
+```
+
+#### 配置文件注释示例
+
+```typescript
+export default {
+  // JWT 配置
+  jwt: {
+    secret: '',              // JWT 密钥，至少 32 字符
+    accessTokenExpiry: '15m', // Access Token 有效期（15 分钟）
+    refreshTokenExpiry: '7d'  // Refresh Token 有效期（7 天）
+  }
+};
+```
+
 ## 项目结构
 
 ```

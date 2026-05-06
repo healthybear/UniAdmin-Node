@@ -1,3 +1,14 @@
+/**
+ * Demo 项目用户路由
+ *
+ * 定义用户相关的 API 路由
+ * 包括用户的增删改查接口
+ *
+ * @author guojianhong
+ * @created 2025-01-XX
+ * @copyright Copyright (c) 2025
+ */
+
 import { Router } from 'express';
 import { userController } from '../controllers/user.controller';
 

@@ -1,3 +1,14 @@
+/**
+ * 默认配置
+ *
+ * 定义应用的默认配置项
+ * 可被开发环境和生产环境配置覆盖
+ *
+ * @author guojianhong
+ * @created 2025-01-XX
+ * @copyright Copyright (c) 2025
+ */
+
 export default {
   server: {
     port: 3000,

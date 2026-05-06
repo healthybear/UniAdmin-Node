@@ -1,3 +1,14 @@
+/**
+ * 数据库连接管理器
+ *
+ * 管理多项目的 MongoDB 数据库连接
+ * 支持连接池、健康检查和优雅关闭
+ *
+ * @author guojianhong
+ * @created 2025-01-XX
+ * @copyright Copyright (c) 2025
+ */
+
 import mongoose, { Connection } from 'mongoose';
 import logger from '../utils/logger';
 

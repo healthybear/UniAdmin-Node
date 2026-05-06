@@ -1,7 +1,19 @@
+/**
+ * 认证相关 DTO 类型定义
+ *
+ * 定义认证接口的请求和响应数据传输对象
+ * 使用 Zod 进行运行时类型验证
+ *
+ * @author guojianhong
+ * @created 2025-01-XX
+ * @copyright Copyright (c) 2025
+ */
+
 import { z } from 'zod';
 
 /**
  * 手机号登录请求
+ * 使用手机号和验证码进行登录
  */
 export const phoneLoginSchema = z.object({
   phone: z.string().regex(/^1[3-9]\d{9}$/, '手机号格式不正确'),

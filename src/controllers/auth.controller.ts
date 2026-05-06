@@ -1,3 +1,14 @@
+/**
+ * 认证控制器
+ *
+ * 处理用户认证相关的业务逻辑
+ * 包括手机号登录、微信登录、Token 刷新、登出等功能
+ *
+ * @author guojianhong
+ * @created 2025-01-XX
+ * @copyright Copyright (c) 2025
+ */
+
 import { Request, Response } from 'express';
 import { databaseManager } from '../shared/database';
 import { getUserModel } from '../shared/models/User';

@@ -1,3 +1,14 @@
+/**
+ * Redis 连接管理器
+ *
+ * 管理 Redis 客户端的连接、断开和健康检查
+ * 提供单例模式的 Redis 客户端访问
+ *
+ * @author guojianhong
+ * @created 2025-01-XX
+ * @copyright Copyright (c) 2025
+ */
+
 import Redis from 'ioredis';
 import { logger } from '../utils/logger';
 import config from '../../config';

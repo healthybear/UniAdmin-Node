@@ -1,3 +1,14 @@
+/**
+ * 健康检查路由
+ *
+ * 提供服务健康状态检查接口
+ * 包括数据库和 Redis 连接状态
+ *
+ * @author guojianhong
+ * @created 2025-01-XX
+ * @copyright Copyright (c) 2025
+ */
+
 import { Router, Request, Response } from 'express';
 import { databaseManager } from '../shared/database';
 import { redisManager } from '../shared/redis';

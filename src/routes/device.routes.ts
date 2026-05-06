@@ -1,3 +1,14 @@
+/**
+ * 设备管理路由
+ *
+ * 定义设备管理相关的 API 路由
+ * 包括获取设备列表、踢出设备等接口
+ *
+ * @author guojianhong
+ * @created 2025-01-XX
+ * @copyright Copyright (c) 2025
+ */
+
 import { Router } from 'express';
 import { asyncHandler } from '../shared/utils/asyncHandler';
 import { authenticate } from '../shared/middlewares/auth';

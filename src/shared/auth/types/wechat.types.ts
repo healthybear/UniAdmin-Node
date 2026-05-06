@@ -1,5 +1,16 @@
 /**
+ * 微信登录相关类型定义
+ *
+ * 定义微信小程序登录的请求响应类型
+ *
+ * @author guojianhong
+ * @created 2025-01-XX
+ * @copyright Copyright (c) 2025
+ */
+
+/**
  * 微信 code2Session 响应
+ * 微信 API 返回的原始响应数据
  */
 export interface WechatCode2SessionResponse {
   openid: string;

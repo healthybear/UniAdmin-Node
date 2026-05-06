@@ -1,3 +1,14 @@
+/**
+ * 认证路由
+ *
+ * 定义用户认证相关的 API 路由
+ * 包括发送验证码、手机号登录、微信登录、Token 刷新、登出等接口
+ *
+ * @author guojianhong
+ * @created 2025-01-XX
+ * @copyright Copyright (c) 2025
+ */
+
 import { Router } from 'express';
 import { asyncHandler } from '../shared/utils/asyncHandler';
 import { extractDeviceInfo } from '../shared/middlewares/auth';
