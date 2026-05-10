@@ -31,10 +31,10 @@ async function startServer() {
     const app = createApp();
 
     // 启动服务器
-    const server = app.listen(config.port, () => {
-      logger.info(`Server is running on port ${config.port}`);
-      logger.info(`Environment: ${config.env}`);
-      logger.info(`Health check: http://localhost:${config.port}/health`);
+    const server = app.listen(config.server.port, () => {
+      logger.info(`Server is running on port ${config.server.port}`);
+      logger.info(`Environment: ${config.server.env}`);
+      logger.info(`Health check: http://localhost:${config.server.port}/health`);
     });
 
     // 优雅关闭
