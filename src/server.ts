@@ -15,6 +15,7 @@ import logger from './shared/utils/logger';
 import { databaseManager } from './shared/database';
 import { redisManager } from './shared/redis';
 import { demoConfig } from './projects/demo/config';
+import waisikConfig from './projects/waisik/config';
 
 async function startServer() {
   try {
@@ -25,6 +26,18 @@ async function startServer() {
     const demoDbUri = `${config.database.uri}/${demoConfig.database.name}`;
     await databaseManager.connect(demoConfig.projectName, {
       uri: demoDbUri,
+      options: {
+        authSource: 'waisik_db',
+      },
+    });
+
+    // 初始化 Waisik 项目数据库连接
+    const waisikDbUri = `${config.database.uri}/${waisikConfig.database}`;
+    await databaseManager.connect(waisikConfig.projectName, {
+      uri: waisikDbUri,
+      options: {
+        authSource: 'waisik_db',
+      },
     });
 
     // 创建 Express 应用

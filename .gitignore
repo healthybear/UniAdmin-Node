@@ -111,3 +111,6 @@ dump.rdb
 *.seed
 *.pid
 *.pid.lock
+
+# Uploads
+public/uploads/

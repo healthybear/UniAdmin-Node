@@ -18,7 +18,7 @@ import { errorHandler } from './shared/middlewares/errorHandler';
 import { notFound } from './shared/middlewares/notFound';
 import { requestLogger } from './shared/middlewares/requestLogger';
 import logger from './shared/utils/logger';
-import routes from './routes';
+import { createRoutes } from './routes';
 
 export function createApp(): Application {
   const app = express();
@@ -44,8 +44,8 @@ export function createApp(): Application {
   // 请求日志
   app.use(requestLogger);
 
-  // 注册所有路由
-  app.use(routes);
+  // 注册所有路由（必须在数据库连接建立后调用）
+  app.use(createRoutes());
 
   // 404 处理
   app.use(notFound);

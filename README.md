@@ -49,7 +49,14 @@ uni-admin-node/
 │   │   ├── errors/               # 错误类
 │   │   └── database/             # 数据库管理
 │   ├── projects/                 # 项目模块
-│   │   └── demo/                 # 示例项目
+│   │   ├── demo/                 # 示例项目
+│   │   │   ├── routes/
+│   │   │   ├── controllers/
+│   │   │   ├── services/
+│   │   │   ├── models/
+│   │   │   ├── types/
+│   │   │   └── config/
+│   │   └── waisik/               # Waisik 探店小程序
 │   │       ├── routes/
 │   │       ├── controllers/
 │   │       ├── services/
@@ -57,6 +64,8 @@ uni-admin-node/
 │   │       ├── types/
 │   │       └── config/
 │   └── routes/                   # 全局路由
+├── docs/                         # 项目文档
+│   └── waisik-api.md            # Waisik API 文档
 ├── logs/                         # 日志文件
 ├── dist/                         # 编译输出
 └── package.json
@@ -339,6 +348,24 @@ Content-Type: application/json
 ```
 DELETE /api/v1/demo/users/:id
 ```
+
+## 已接入项目
+
+### Waisik 探店小程序
+
+Waisik 是一个探店小程序后台系统，提供店铺管理、探店笔记、收藏点赞等功能。
+
+**API 前缀**: `/api/v1/waisik`
+
+**主要功能**:
+- 店铺管理（CRUD、地理位置搜索）
+- 探店笔记发布和查询
+- 分类管理
+- 收藏和点赞功能
+- 用户信息和统计
+- 图片上传
+
+**详细文档**: [Waisik API 文档](./docs/waisik-api.md)
 
 ## 响应格式
 
