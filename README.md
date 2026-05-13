@@ -9,6 +9,7 @@
 - ✅ **认证鉴权** - JWT + Redis 会话管理，支持手机号和微信登录
 - ✅ **多设备管理** - 支持多设备登录和设备管理
 - ✅ **角色权限** - 全局角色和项目级角色权限控制
+- ✅ **HTTPS 支持** - 支持 HTTP/HTTPS 双模式，灵活配置
 - ✅ **RESTful API** - 标准的 RESTful 风格接口
 - ✅ **统一响应格式** - 标准化的成功/错误响应
 - ✅ **日志系统** - Winston 日志，支持文件分割和敏感信息脱敏
@@ -37,10 +38,20 @@ uni-admin-node/
 │   ├── server.ts                 # 服务器启动入口
 │   ├── config/                   # 配置管理
 │   │   ├── index.ts
+│   │   ├── server.config.ts      # 服务器配置（HTTP/HTTPS）
+│   │   ├── ssl.config.ts         # SSL 配置
 │   │   ├── validation.ts
 │   │   ├── default.ts
 │   │   ├── development.ts
 │   │   └── production.ts
+│   ├── server/                   # 服务器模块
+│   │   ├── index.ts              # 统一启动入口
+│   │   ├── http.server.ts        # HTTP 服务器
+│   │   └── https.server.ts       # HTTPS 服务器
+│   ├── ssl/                      # SSL 证书存储
+│   │   ├── local/                # 本地开发证书
+│   │   ├── production/           # 生产环境证书
+│   │   └── README.md             # 证书管理说明
 │   ├── shared/                   # 共享层
 │   │   ├── middlewares/          # 中间件
 │   │   ├── utils/                # 工具函数
@@ -64,8 +75,17 @@ uni-admin-node/
 │   │       ├── types/
 │   │       └── config/
 │   └── routes/                   # 全局路由
+├── scripts/                      # 工具脚本
+│   ├── generate-cert.sh          # 生成自签名证书
+│   ├── setup-mkcert.sh           # 安装配置 mkcert
+│   └── start-ngrok.sh            # 启动 ngrok
 ├── docs/                         # 项目文档
-│   └── waisik-api.md            # Waisik API 文档
+│   ├── waisik-api.md            # Waisik API 文档
+│   ├── https-configuration.md    # HTTPS 配置总览
+│   ├── development-https-setup.md # 开发环境 HTTPS 配置
+│   ├── ngrok-integration-guide.md # ngrok 集成指南
+│   ├── production-deployment.md  # 生产环境部署
+│   └── troubleshooting-https.md  # HTTPS 故障排查
 ├── logs/                         # 日志文件
 ├── dist/                         # 编译输出
 └── package.json
@@ -127,7 +147,16 @@ LOG_LEVEL=debug
 ### 3. 启动开发服务器
 
 ```bash
+# HTTP 模式（默认）
 pnpm run dev
+
+# HTTPS 模式（需要先生成证书）
+pnpm run cert:generate  # 生成自签名证书
+pnpm run dev:https      # 启动 HTTPS 服务器
+
+# ngrok 模式（用于小程序真机测试）
+pnpm run ngrok          # 在一个终端启动 ngrok
+pnpm run dev:ngrok      # 在另一个终端启动服务器
 ```
 
 ### 4. 构建生产版本
@@ -135,6 +164,77 @@ pnpm run dev
 ```bash
 pnpm run build
 pnpm start
+```
+
+## HTTPS 配置
+
+本项目支持 HTTP 和 HTTPS 双模式运行，满足不同场景需求。
+
+### 快速开始
+
+**场景 1：本地开发（HTTP）**
+```bash
+# 默认配置，无需额外设置
+pnpm run dev
+```
+
+**场景 2：本地开发（HTTPS - 自签名证书）**
+```bash
+# 生成自签名证书
+pnpm run cert:generate
+
+# 在 .env 中启用 HTTPS
+ENABLE_HTTPS=true
+
+# 启动服务器
+pnpm run dev:https
+```
+
+**场景 3：本地开发（HTTPS - mkcert）**
+```bash
+# 安装并配置 mkcert
+pnpm run cert:setup-mkcert
+
+# 在 .env 中启用 HTTPS
+ENABLE_HTTPS=true
+
+# 启动服务器
+pnpm run dev:https
+```
+
+**场景 4：小程序真机测试（ngrok）**
+```bash
+# 终端 1：启动 ngrok
+pnpm run ngrok
+
+# 终端 2：启动服务器
+pnpm run dev:ngrok
+
+# 复制 ngrok 提供的 HTTPS URL，在小程序中配置
+```
+
+### 详细文档
+
+- [HTTPS 配置总览](./docs/https-configuration.md) - 配置系统概述和快速开始
+- [开发环境配置](./docs/development-https-setup.md) - 证书生成和本地 HTTPS 配置
+- [ngrok 集成指南](./docs/ngrok-integration-guide.md) - 真机测试和内网穿透
+- [生产环境部署](./docs/production-deployment.md) - Nginx + Let's Encrypt 配置
+- [故障排查](./docs/troubleshooting-https.md) - 常见问题和解决方案
+
+### NPM 脚本
+
+```bash
+# 证书管理
+pnpm run cert:generate        # 生成自签名证书
+pnpm run cert:setup-mkcert    # 安装配置 mkcert
+
+# 开发服务器
+pnpm run dev                  # HTTP 模式
+pnpm run dev:https            # HTTPS 模式
+pnpm run dev:ngrok            # ngrok 模式
+
+# ngrok
+pnpm run ngrok                # 启动 ngrok
 ```
 
 ## API 文档

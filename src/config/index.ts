@@ -56,3 +56,7 @@ config.wechat.appSecret = env.WECHAT_APP_SECRET;
 
 export default config;
 export { env };
+
+// 导出服务器配置模块（用于 HTTPS 支持）
+export { loadServerConfig, logServerConfig, validateSSLConfig } from './server.config';
+export type { ServerConfig, SSLConfig, ServerMode } from './server.config';

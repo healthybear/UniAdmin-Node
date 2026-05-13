@@ -1,7 +1,7 @@
 /**
  * 服务器启动入口
  *
- * 初始化数据库和 Redis 连接，启动 HTTP 服务器
+ * 初始化数据库和 Redis 连接，启动 HTTP/HTTPS 服务器
  * 处理优雅关闭和异常捕获
  *
  * @author guojianhong
@@ -16,6 +16,8 @@ import { databaseManager } from './shared/database';
 import { redisManager } from './shared/redis';
 import { demoConfig } from './projects/demo/config';
 import waisikConfig from './projects/waisik/config';
+import { loadServerConfig } from './config/server.config';
+import { startServers } from './server/index';
 
 async function startServer() {
   try {
@@ -43,38 +45,61 @@ async function startServer() {
     // 创建 Express 应用
     const app = createApp();
 
-    // 启动服务器
-    const server = app.listen(config.server.port, () => {
-      logger.info(`Server is running on port ${config.server.port}`);
-      logger.info(`Environment: ${config.server.env}`);
-      logger.info(`Health check: http://localhost:${config.server.port}/health`);
-    });
+    // 加载服务器配置
+    const serverConfig = loadServerConfig();
+
+    // 启动服务器（HTTP 和/或 HTTPS）
+    const servers = startServers(app, serverConfig);
 
     // 优雅关闭
     const gracefulShutdown = async (signal: string) => {
       logger.info(`${signal} received, starting graceful shutdown`);
 
-      server.close(async () => {
-        logger.info('HTTP server closed');
+      // 关闭所有服务器
+      const closePromises: Promise<void>[] = [];
 
-        try {
-          await Promise.all([
-            databaseManager.disconnectAll(),
-            redisManager.disconnect(),
-          ]);
-          logger.info('All connections closed');
-          process.exit(0);
-        } catch (error) {
-          logger.error('Error during graceful shutdown', { error });
-          process.exit(1);
-        }
-      });
+      if (servers.http) {
+        closePromises.push(
+          new Promise((resolve) => {
+            servers.http!.close(() => {
+              logger.info('HTTP server closed');
+              resolve();
+            });
+          })
+        );
+      }
+
+      if (servers.https) {
+        closePromises.push(
+          new Promise((resolve) => {
+            servers.https!.close(() => {
+              logger.info('HTTPS server closed');
+              resolve();
+            });
+          })
+        );
+      }
 
       // 强制关闭超时
-      setTimeout(() => {
+      const timeout = setTimeout(() => {
         logger.error('Forced shutdown due to timeout');
         process.exit(1);
       }, 10000);
+
+      try {
+        await Promise.all(closePromises);
+        await Promise.all([
+          databaseManager.disconnectAll(),
+          redisManager.disconnect(),
+        ]);
+        clearTimeout(timeout);
+        logger.info('All connections closed');
+        process.exit(0);
+      } catch (error) {
+        clearTimeout(timeout);
+        logger.error('Error during graceful shutdown', { error });
+        process.exit(1);
+      }
     };
 
     process.on('SIGTERM', () => gracefulShutdown('SIGTERM'));

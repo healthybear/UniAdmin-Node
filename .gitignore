@@ -114,3 +114,11 @@ dump.rdb
 
 # Uploads
 public/uploads/
+
+# SSL Certificates
+src/ssl/**/*.pem
+src/ssl/**/*.key
+src/ssl/**/*.crt
+src/ssl/**/*.cert
+src/ssl/**/*.p12
+src/ssl/**/*.pfx

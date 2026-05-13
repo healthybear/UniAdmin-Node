@@ -7,7 +7,12 @@
     "dev": "nodemon",
     "build": "tsc",
     "start": "node dist/server.js",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "cert:generate": "bash scripts/generate-cert.sh",
+    "cert:setup-mkcert": "bash scripts/setup-mkcert.sh",
+    "ngrok": "bash scripts/start-ngrok.sh",
+    "dev:https": "ENABLE_HTTPS=true npm run dev",
+    "dev:ngrok": "SERVER_MODE=ngrok npm run dev"
   },
   "keywords": [
     "express",
