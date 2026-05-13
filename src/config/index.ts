@@ -15,7 +15,17 @@ import defaultConfig from './default';
 import developmentConfig from './development';
 import productionConfig from './production';
 
-dotenv.config();
+// 根据 NODE_ENV 加载对应的环境变量文件
+// 加载顺序（后加载的会覆盖先加载的）：
+// 1. .env.{environment}.local - 环境特定私密配置（优先级最高）
+// 2. .env.{environment} - 环境特定通用配置
+// 3. .env.local - 全局本地覆盖配置（跨环境共享的本地配置）
+// 4. .env - 全局默认配置（后备）
+const nodeEnv = process.env.NODE_ENV || 'development';
+dotenv.config({ path: `.env.${nodeEnv}.local` }); // 环境特定私密配置（优先级最高）
+dotenv.config({ path: `.env.${nodeEnv}` }); // 环境特定通用配置
+dotenv.config({ path: '.env.local' }); // 全局本地覆盖配置
+dotenv.config(); // 全局默认配置（后备）
 
 const env = envSchema.parse(process.env);
 
