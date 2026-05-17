@@ -13,16 +13,12 @@ import { Router } from 'express';
 import healthRoutes from './health.routes';
 import authRoutes from './auth.routes';
 import deviceRoutes from './device.routes';
-import demoRoutes from '../projects/demo/routes';
-import { demoConfig } from '../projects/demo/config';
-import { createWaisikRoutes } from '../projects/waisik/routes';
-import waisikConfig from '../projects/waisik/config';
-import { databaseManager } from '../shared/database';
+import { projectRegistry } from '../shared/project';
 import logger from '../shared/utils/logger';
 
 /**
  * 创建主路由
- * 必须在数据库连接建立后调用
+ * 必须在项目加载完成后调用
  */
 export function createRoutes(): Router {
   const router: Router = Router();
@@ -41,19 +37,41 @@ export function createRoutes(): Router {
   // 设备管理路由
   router.use('/devices', deviceRoutes);
 
-  // Demo 项目路由
-  router.use(demoConfig.routes.prefix, demoRoutes);
+  // 自动注册所有已加载项目的路由
+  const enabledProjects = projectRegistry.getEnabledProjects();
 
-  // Waisik 项目路由
-  const waisikConnection = databaseManager.getConnection(waisikConfig.projectName);
-  if (waisikConnection) {
-    const waisikRouter = createWaisikRoutes(waisikConnection);
-    router.use(waisikConfig.routes.prefix, waisikRouter);
-    logger.info(`Waisik routes registered at ${waisikConfig.routes.prefix}`);
-    logger.info(`Waisik router stack length: ${waisikRouter.stack?.length || 0}`);
-  } else {
-    logger.warn(`Waisik database connection not found for project: ${waisikConfig.projectName}`);
+  for (const project of enabledProjects) {
+    const runtimeInfo = projectRegistry.getRuntimeInfo(project.projectName);
+
+    if (runtimeInfo && runtimeInfo.router) {
+      router.use(project.routes.prefix, runtimeInfo.router);
+      logger.info(`Project routes registered: ${project.projectName} at ${project.routes.prefix}`);
+    } else {
+      logger.warn(`Project router not found: ${project.projectName}`);
+    }
   }
+
+  // 项目信息 API 端点
+  router.get('/projects', (_req, res) => {
+    const stats = projectRegistry.getStatistics();
+    const projects = projectRegistry.getEnabledProjects().map(project => {
+      const runtimeInfo = projectRegistry.getRuntimeInfo(project.projectName);
+      return {
+        name: project.projectName,
+        displayName: project.displayName,
+        version: project.version,
+        description: project.description,
+        routePrefix: project.routes.prefix,
+        status: runtimeInfo?.status || 'unknown',
+        loadedAt: runtimeInfo?.loadedAt
+      };
+    });
+
+    res.json({
+      statistics: stats,
+      projects
+    });
+  });
 
   return router;
 }

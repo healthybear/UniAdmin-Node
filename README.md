@@ -53,6 +53,11 @@ uni-admin-node/
 │   │   ├── production/           # 生产环境证书
 │   │   └── README.md             # 证书管理说明
 │   ├── shared/                   # 共享层
+│   │   ├── project/              # 项目注册机制 ⭐ NEW
+│   │   │   ├── types.ts          # 项目配置类型定义
+│   │   │   ├── ProjectRegistry.ts # 项目注册表
+│   │   │   ├── ProjectLoader.ts  # 项目加载器
+│   │   │   └── index.ts          # 模块导出
 │   │   ├── middlewares/          # 中间件
 │   │   ├── utils/                # 工具函数
 │   │   ├── types/                # 类型定义
@@ -61,6 +66,7 @@ uni-admin-node/
 │   │   └── database/             # 数据库管理
 │   ├── projects/                 # 项目模块
 │   │   ├── demo/                 # 示例项目
+│   │   │   ├── project.config.ts # 项目配置 ⭐ NEW
 │   │   │   ├── routes/
 │   │   │   ├── controllers/
 │   │   │   ├── services/
@@ -68,6 +74,7 @@ uni-admin-node/
 │   │   │   ├── types/
 │   │   │   └── config/
 │   │   └── waisik/               # Waisik 探店小程序
+│   │       ├── project.config.ts # 项目配置 ⭐ NEW
 │   │       ├── routes/
 │   │       ├── controllers/
 │   │       ├── services/
@@ -164,6 +171,118 @@ pnpm run dev:ngrok      # 在另一个终端启动服务器
 ```bash
 pnpm run build
 pnpm start
+```
+
+## 项目注册机制 ⭐
+
+本项目采用**自动发现和注册**的项目管理机制，无需修改核心代码即可添加新项目。
+
+### 核心特性
+
+- ✅ **自动发现** - 自动扫描 `src/projects/` 目录下的所有项目
+- ✅ **依赖管理** - 支持项目间依赖关系和拓扑排序
+- ✅ **生命周期钩子** - 支持加载前后、卸载前后的自定义逻辑
+- ✅ **错误隔离** - 单个项目失败不影响其他项目
+- ✅ **健康检查** - 实时监控项目运行状态
+- ✅ **热重载** - 支持项目的动态加载和卸载
+
+### 添加新项目
+
+只需 3 步即可添加新项目：
+
+**1. 创建项目目录**
+
+```bash
+mkdir -p src/projects/my-project
+```
+
+**2. 创建项目配置文件 `src/projects/my-project/project.config.ts`**
+
+```typescript
+import { ProjectConfig } from '../../shared/project/types';
+import { Router } from 'express';
+
+const config: ProjectConfig = {
+  // 基本信息
+  projectName: 'my-project',
+  displayName: '我的项目',
+  description: '项目描述',
+  version: '1.0.0',
+  
+  // 数据库配置
+  database: {
+    name: 'my_project_db',
+    authSource: 'admin',
+  },
+  
+  // 路由配置
+  routes: {
+    prefix: '/api/v1/my-project',
+    factory: (connection) => {
+      const router = Router();
+      // 定义路由...
+      return router;
+    },
+  },
+  
+  // 启用状态
+  enabled: true,
+  priority: 10, // 数字越大优先级越高
+};
+
+export default config;
+```
+
+**3. 重启服务器**
+
+```bash
+pnpm run dev
+```
+
+项目会自动被发现、注册并加载！
+
+### 项目配置选项
+
+完整的配置选项请参考：
+- [项目注册机制架构文档](docs/project-registry-architecture.md)
+- [项目注册机制迁移指南](docs/project-registry-migration-guide.md)
+
+### 查看已加载项目
+
+访问 `/projects` 端点查看所有已加载的项目信息：
+
+```bash
+curl http://localhost:3000/projects
+```
+
+响应示例：
+
+```json
+{
+  "statistics": {
+    "total": 2,
+    "enabled": 2,
+    "disabled": 0,
+    "loaded": 2,
+    "failed": 0
+  },
+  "projects": [
+    {
+      "name": "waisik",
+      "displayName": "Waisik 探店小程序",
+      "version": "1.0.0",
+      "routePrefix": "/api/v1/waisik",
+      "status": "loaded"
+    },
+    {
+      "name": "demo",
+      "displayName": "Demo 演示项目",
+      "version": "1.0.0",
+      "routePrefix": "/api/v1/demo",
+      "status": "loaded"
+    }
+  ]
+}
 ```
 
 ## HTTPS 配置
