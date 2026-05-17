@@ -38,7 +38,52 @@ export class LikeController {
   }
 
   /**
-   * 点赞
+   * @swagger
+   * /v1/waisik/likes:
+   *   post:
+   *     summary: 点赞
+   *     description: 对店铺或探店笔记点赞（需要登录）
+   *     tags:
+   *       - Waisik - 点赞
+   *     security:
+   *       - bearerAuth: []
+   *     requestBody:
+   *       required: true
+   *       content:
+   *         application/json:
+   *           schema:
+   *             type: object
+   *             required:
+   *               - targetType
+   *               - targetId
+   *             properties:
+   *               targetType:
+   *                 type: string
+   *                 enum: [shop, explore_record]
+   *                 description: 点赞目标类型
+   *               targetId:
+   *                 type: string
+   *                 description: 目标ID
+   *     responses:
+   *       201:
+   *         description: 点赞成功
+   *         content:
+   *           application/json:
+   *             schema:
+   *               type: object
+   *               properties:
+   *                 code:
+   *                   type: number
+   *                   example: 0
+   *                 message:
+   *                   type: string
+   *                   example: "点赞成功"
+   *                 data:
+   *                   type: null
+   *                 timestamp:
+   *                   type: number
+   *       401:
+   *         description: 未授权
    */
   createLike = async (req: Request, res: Response) => {
     const { targetType, targetId } = Validator.validate(CreateLikeSchema, req.body);
@@ -50,7 +95,49 @@ export class LikeController {
   };
 
   /**
-   * 取消点赞
+   * @swagger
+   * /v1/waisik/likes:
+   *   delete:
+   *     summary: 取消点赞
+   *     description: 取消对店铺或探店笔记的点赞（需要登录）
+   *     tags:
+   *       - Waisik - 点赞
+   *     security:
+   *       - bearerAuth: []
+   *     parameters:
+   *       - in: query
+   *         name: targetType
+   *         required: true
+   *         schema:
+   *           type: string
+   *           enum: [shop, explore_record]
+   *         description: 点赞目标类型
+   *       - in: query
+   *         name: targetId
+   *         required: true
+   *         schema:
+   *           type: string
+   *         description: 目标ID
+   *     responses:
+   *       200:
+   *         description: 取消点赞成功
+   *         content:
+   *           application/json:
+   *             schema:
+   *               type: object
+   *               properties:
+   *                 code:
+   *                   type: number
+   *                   example: 0
+   *                 message:
+   *                   type: string
+   *                   example: "取消点赞成功"
+   *                 data:
+   *                   type: null
+   *                 timestamp:
+   *                   type: number
+   *       401:
+   *         description: 未授权
    */
   deleteLike = async (req: Request, res: Response) => {
     const { targetType, targetId } = Validator.validate(DeleteLikeQuerySchema, req.query);

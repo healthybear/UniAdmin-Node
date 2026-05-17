@@ -17,8 +17,61 @@ import { ERROR_CODES } from '../shared/constants/errorCodes';
 import { logger } from '../shared/utils/logger';
 
 /**
- * 获取当前用户的所有登录设备
- * GET /api/devices
+ * @swagger
+ * /devices:
+ *   get:
+ *     summary: 获取当前用户的所有登录设备
+ *     description: 获取当前用户在所有设备上的登录信息
+ *     tags:
+ *       - 设备管理
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: 获取成功
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 code:
+ *                   type: number
+ *                   example: 0
+ *                 message:
+ *                   type: string
+ *                   example: "获取设备列表成功"
+ *                 data:
+ *                   type: object
+ *                   properties:
+ *                     devices:
+ *                       type: array
+ *                       items:
+ *                         type: object
+ *                         properties:
+ *                           deviceId:
+ *                             type: string
+ *                           platform:
+ *                             type: string
+ *                           deviceName:
+ *                             type: string
+ *                           appVersion:
+ *                             type: string
+ *                           userAgent:
+ *                             type: string
+ *                           createdAt:
+ *                             type: string
+ *                             format: date-time
+ *                           lastUsedAt:
+ *                             type: string
+ *                             format: date-time
+ *                           isCurrent:
+ *                             type: boolean
+ *                     total:
+ *                       type: number
+ *                 timestamp:
+ *                   type: number
+ *       401:
+ *         description: 未授权
  */
 export const getDevices = async (req: Request, res: Response) => {
   const userId = req.user!.userId;
@@ -50,8 +103,46 @@ export const getDevices = async (req: Request, res: Response) => {
 };
 
 /**
- * 踢出指定设备
- * DELETE /api/devices/:deviceId
+ * @swagger
+ * /devices/{deviceId}:
+ *   delete:
+ *     summary: 踢出指定设备
+ *     description: 撤销指定设备的登录状态（不能踢出当前设备）
+ *     tags:
+ *       - 设备管理
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: deviceId
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: 设备ID
+ *     responses:
+ *       200:
+ *         description: 设备已移除
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 code:
+ *                   type: number
+ *                   example: 0
+ *                 message:
+ *                   type: string
+ *                   example: "设备已移除"
+ *                 data:
+ *                   type: null
+ *                 timestamp:
+ *                   type: number
+ *       400:
+ *         description: 不能踢出当前设备
+ *       401:
+ *         description: 未授权
+ *       404:
+ *         description: 设备不存在
  */
 export const removeDevice = async (req: Request, res: Response) => {
   const userId = req.user!.userId;
@@ -85,8 +176,39 @@ export const removeDevice = async (req: Request, res: Response) => {
 };
 
 /**
- * 踢出所有其他设备（保留当前设备）
- * DELETE /api/devices
+ * @swagger
+ * /devices:
+ *   delete:
+ *     summary: 踢出所有其他设备
+ *     description: 撤销除当前设备外的所有设备登录状态
+ *     tags:
+ *       - 设备管理
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: 其他设备已移除
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 code:
+ *                   type: number
+ *                   example: 0
+ *                 message:
+ *                   type: string
+ *                   example: "已移除 2 个设备"
+ *                 data:
+ *                   type: object
+ *                   properties:
+ *                     removedCount:
+ *                       type: number
+ *                       description: 移除的设备数量
+ *                 timestamp:
+ *                   type: number
+ *       401:
+ *         description: 未授权
  */
 export const removeOtherDevices = async (req: Request, res: Response) => {
   const userId = req.user!.userId;

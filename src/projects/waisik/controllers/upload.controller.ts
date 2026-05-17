@@ -21,7 +21,52 @@ export class UploadController {
   }
 
   /**
-   * 上传单张图片
+   * @swagger
+   * /v1/waisik/upload/image:
+   *   post:
+   *     summary: 上传单张图片
+   *     description: 上传单张图片文件（需要登录）
+   *     tags:
+   *       - Waisik - 上传
+   *     security:
+   *       - bearerAuth: []
+   *     requestBody:
+   *       required: true
+   *       content:
+   *         multipart/form-data:
+   *           schema:
+   *             type: object
+   *             required:
+   *               - file
+   *             properties:
+   *               file:
+   *                 type: string
+   *                 format: binary
+   *                 description: 图片文件
+   *     responses:
+   *       201:
+   *         description: 上传成功
+   *         content:
+   *           application/json:
+   *             schema:
+   *               type: object
+   *               properties:
+   *                 code:
+   *                   type: number
+   *                   example: 0
+   *                 message:
+   *                   type: string
+   *                   example: "上传成功"
+   *                 data:
+   *                   type: object
+   *                   properties:
+   *                     url:
+   *                       type: string
+   *                       description: 图片URL
+   *                 timestamp:
+   *                   type: number
+   *       401:
+   *         description: 未授权
    */
   uploadImage = async (req: Request, res: Response) => {
     const file = (req as any).file as any;
@@ -39,7 +84,56 @@ export class UploadController {
   };
 
   /**
-   * 上传多张图片
+   * @swagger
+   * /v1/waisik/upload/images:
+   *   post:
+   *     summary: 上传多张图片
+   *     description: 批量上传图片文件（需要登录）
+   *     tags:
+   *       - Waisik - 上传
+   *     security:
+   *       - bearerAuth: []
+   *     requestBody:
+   *       required: true
+   *       content:
+   *         multipart/form-data:
+   *           schema:
+   *             type: object
+   *             required:
+   *               - files
+   *             properties:
+   *               files:
+   *                 type: array
+   *                 items:
+   *                   type: string
+   *                   format: binary
+   *                 description: 图片文件列表
+   *     responses:
+   *       201:
+   *         description: 上传成功
+   *         content:
+   *           application/json:
+   *             schema:
+   *               type: object
+   *               properties:
+   *                 code:
+   *                   type: number
+   *                   example: 0
+   *                 message:
+   *                   type: string
+   *                   example: "上传成功"
+   *                 data:
+   *                   type: object
+   *                   properties:
+   *                     urls:
+   *                       type: array
+   *                       items:
+   *                         type: string
+   *                       description: 图片URL列表
+   *                 timestamp:
+   *                   type: number
+   *       401:
+   *         description: 未授权
    */
   uploadImages = async (req: Request, res: Response) => {
     const files = (req as any).files as any[];

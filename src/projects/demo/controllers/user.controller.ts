@@ -18,7 +18,54 @@ import { asyncHandler } from '../../../shared/utils/asyncHandler';
 
 export class UserController {
   /**
-   * 创建用户
+   * @swagger
+   * /v1/demo/users:
+   *   post:
+   *     summary: 创建用户
+   *     description: 创建新用户（需要登录）
+   *     tags:
+   *       - Demo - 用户
+   *     security:
+   *       - bearerAuth: []
+   *     requestBody:
+   *       required: true
+   *       content:
+   *         application/json:
+   *           schema:
+   *             type: object
+   *             required:
+   *               - name
+   *               - email
+   *             properties:
+   *               name:
+   *                 type: string
+   *                 description: 用户名
+   *               email:
+   *                 type: string
+   *                 description: 邮箱
+   *               age:
+   *                 type: number
+   *                 description: 年龄
+   *     responses:
+   *       201:
+   *         description: 创建成功
+   *         content:
+   *           application/json:
+   *             schema:
+   *               type: object
+   *               properties:
+   *                 code:
+   *                   type: number
+   *                   example: 0
+   *                 message:
+   *                   type: string
+   *                   example: "User created successfully"
+   *                 data:
+   *                   type: object
+   *                 timestamp:
+   *                   type: number
+   *       401:
+   *         description: 未授权
    */
   createUser: RequestHandler = asyncHandler(async (req: Request, res: Response) => {
     const data = validateRequest(createUserSchema, req.body);
@@ -27,7 +74,57 @@ export class UserController {
   });
 
   /**
-   * 获取用户列表
+   * @swagger
+   * /v1/demo/users:
+   *   get:
+   *     summary: 获取用户列表
+   *     description: 分页获取用户列表（需要登录）
+   *     tags:
+   *       - Demo - 用户
+   *     security:
+   *       - bearerAuth: []
+   *     parameters:
+   *       - in: query
+   *         name: page
+   *         schema:
+   *           type: number
+   *           default: 1
+   *         description: 页码
+   *       - in: query
+   *         name: limit
+   *         schema:
+   *           type: number
+   *           default: 10
+   *         description: 每页数量
+   *       - in: query
+   *         name: name
+   *         schema:
+   *           type: string
+   *         description: 用户名搜索
+   *     responses:
+   *       200:
+   *         description: 获取成功
+   *         content:
+   *           application/json:
+   *             schema:
+   *               type: object
+   *               properties:
+   *                 code:
+   *                   type: number
+   *                   example: 0
+   *                 message:
+   *                   type: string
+   *                   example: "Users retrieved successfully"
+   *                 data:
+   *                   type: array
+   *                   items:
+   *                     type: object
+   *                 pagination:
+   *                   type: object
+   *                 timestamp:
+   *                   type: number
+   *       401:
+   *         description: 未授权
    */
   getUsers: RequestHandler = asyncHandler(async (req: Request, res: Response) => {
     const query = validateRequest(getUserQuerySchema, req.query);
@@ -36,7 +133,44 @@ export class UserController {
   });
 
   /**
-   * 获取单个用户
+   * @swagger
+   * /v1/demo/users/{id}:
+   *   get:
+   *     summary: 获取单个用户
+   *     description: 根据ID获取用户详情（需要登录）
+   *     tags:
+   *       - Demo - 用户
+   *     security:
+   *       - bearerAuth: []
+   *     parameters:
+   *       - in: path
+   *         name: id
+   *         required: true
+   *         schema:
+   *           type: string
+   *         description: 用户ID
+   *     responses:
+   *       200:
+   *         description: 获取成功
+   *         content:
+   *           application/json:
+   *             schema:
+   *               type: object
+   *               properties:
+   *                 code:
+   *                   type: number
+   *                   example: 0
+   *                 message:
+   *                   type: string
+   *                   example: "User retrieved successfully"
+   *                 data:
+   *                   type: object
+   *                 timestamp:
+   *                   type: number
+   *       401:
+   *         description: 未授权
+   *       404:
+   *         description: 用户不存在
    */
   getUserById: RequestHandler = asyncHandler(async (req: Request, res: Response) => {
     const id = req.params.id as string;
@@ -45,7 +179,60 @@ export class UserController {
   });
 
   /**
-   * 更新用户
+   * @swagger
+   * /v1/demo/users/{id}:
+   *   put:
+   *     summary: 更新用户
+   *     description: 根据ID更新用户信息（需要登录）
+   *     tags:
+   *       - Demo - 用户
+   *     security:
+   *       - bearerAuth: []
+   *     parameters:
+   *       - in: path
+   *         name: id
+   *         required: true
+   *         schema:
+   *           type: string
+   *         description: 用户ID
+   *     requestBody:
+   *       required: true
+   *       content:
+   *         application/json:
+   *           schema:
+   *             type: object
+   *             properties:
+   *               name:
+   *                 type: string
+   *                 description: 用户名
+   *               email:
+   *                 type: string
+   *                 description: 邮箱
+   *               age:
+   *                 type: number
+   *                 description: 年龄
+   *     responses:
+   *       200:
+   *         description: 更新成功
+   *         content:
+   *           application/json:
+   *             schema:
+   *               type: object
+   *               properties:
+   *                 code:
+   *                   type: number
+   *                   example: 0
+   *                 message:
+   *                   type: string
+   *                   example: "User updated successfully"
+   *                 data:
+   *                   type: object
+   *                 timestamp:
+   *                   type: number
+   *       401:
+   *         description: 未授权
+   *       404:
+   *         description: 用户不存在
    */
   updateUser: RequestHandler = asyncHandler(async (req: Request, res: Response) => {
     const id = req.params.id as string;
@@ -55,7 +242,42 @@ export class UserController {
   });
 
   /**
-   * 删除用户
+   * @swagger
+   * /v1/demo/users/{id}:
+   *   delete:
+   *     summary: 删除用户
+   *     description: 根据ID删除用户（需要登录）
+   *     tags:
+   *       - Demo - 用户
+   *     security:
+   *       - bearerAuth: []
+   *     parameters:
+   *       - in: path
+   *         name: id
+   *         required: true
+   *         schema:
+   *           type: string
+   *         description: 用户ID
+   *     responses:
+   *       200:
+   *         description: 删除成功
+   *         content:
+   *           application/json:
+   *             schema:
+   *               type: object
+   *               properties:
+   *                 code:
+   *                   type: number
+   *                   example: 0
+   *                 message:
+   *                   type: string
+   *                   example: "User deleted successfully"
+   *                 timestamp:
+   *                   type: number
+   *       401:
+   *         description: 未授权
+   *       404:
+   *         description: 用户不存在
    */
   deleteUser: RequestHandler = asyncHandler(async (req: Request, res: Response) => {
     const id = req.params.id as string;

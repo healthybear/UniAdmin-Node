@@ -25,7 +25,14 @@ async function startServer() {
     await redisManager.connect();
 
     // 初始化 demo 项目数据库连接
-    const demoDbUri = `${config.database.uri}/${demoConfig.database.name}`;
+    // 如果 MONGODB_URI 已包含数据库名，则直接使用；否则拼接数据库名
+    const baseUri = config.database.uri;
+    const hasDbName = baseUri.split('/').length > 3; // mongodb://host:port/dbname 格式判断
+
+    const demoDbUri = hasDbName
+      ? baseUri.replace(/\/[^/]*$/, `/${demoConfig.database.name}`) // 替换数据库名
+      : `${baseUri}/${demoConfig.database.name}`; // 拼接数据库名
+
     await databaseManager.connect(demoConfig.projectName, {
       uri: demoDbUri,
       options: {
@@ -34,7 +41,10 @@ async function startServer() {
     });
 
     // 初始化 Waisik 项目数据库连接
-    const waisikDbUri = `${config.database.uri}/${waisikConfig.database}`;
+    const waisikDbUri = hasDbName
+      ? baseUri.replace(/\/[^/]*$/, `/${waisikConfig.database}`) // 替换数据库名
+      : `${baseUri}/${waisikConfig.database}`; // 拼接数据库名
+
     await databaseManager.connect(waisikConfig.projectName, {
       uri: waisikDbUri,
       options: {

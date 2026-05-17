@@ -13,7 +13,9 @@ import express, { Application } from 'express';
 import helmet from 'helmet';
 import cors from 'cors';
 import compression from 'compression';
+import swaggerUi from 'swagger-ui-express';
 import config from './config';
+import { swaggerSpec } from './config/swagger';
 import { errorHandler } from './shared/middlewares/errorHandler';
 import { notFound } from './shared/middlewares/notFound';
 import { requestLogger } from './shared/middlewares/requestLogger';
@@ -43,6 +45,12 @@ export function createApp(): Application {
 
   // 请求日志
   app.use(requestLogger);
+
+  // Swagger API 文档
+  app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec, {
+    customCss: '.swagger-ui .topbar { display: none }',
+    customSiteTitle: 'Uni Admin API Docs',
+  }));
 
   // 注册所有路由（必须在数据库连接建立后调用）
   app.use(createRoutes());

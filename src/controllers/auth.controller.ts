@@ -34,7 +34,57 @@ import {
 import { GlobalRole, AccountStatus } from '../shared/types/auth.types';
 
 /**
- * 发送验证码
+ * @swagger
+ * /auth/send-code:
+ *   post:
+ *     summary: 发送验证码
+ *     description: 向指定手机号发送验证码（开发环境使用日期作为验证码 YYMMDD）
+ *     tags:
+ *       - 认证
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - phone
+ *               - purpose
+ *             properties:
+ *               phone:
+ *                 type: string
+ *                 pattern: '^1[3-9]\d{9}$'
+ *                 description: 手机号（1开头的11位数字）
+ *                 example: "13800138000"
+ *               purpose:
+ *                 type: string
+ *                 enum: [login, register, reset_password, bind_phone, unbind_phone, change_phone]
+ *                 description: 验证码用途
+ *                 example: "login"
+ *     responses:
+ *       200:
+ *         description: 验证码发送成功
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 code:
+ *                   type: number
+ *                   example: 0
+ *                 message:
+ *                   type: string
+ *                   example: "验证码已发送"
+ *                 data:
+ *                   type: null
+ *                 timestamp:
+ *                   type: number
+ *       400:
+ *         description: 参数验证失败
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
  */
 export const sendVerificationCode = async (req: Request, res: Response) => {
   const { phone } = Validator.validate(sendCodeSchema, req.body) as SendCodeDto;
@@ -45,7 +95,83 @@ export const sendVerificationCode = async (req: Request, res: Response) => {
 };
 
 /**
- * 手机号登录
+ * @swagger
+ * /auth/login/phone:
+ *   post:
+ *     summary: 手机号登录
+ *     description: 使用手机号和验证码登录（登录即注册，首次登录自动创建账号）
+ *     tags:
+ *       - 认证
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - phone
+ *               - code
+ *               - projectName
+ *             properties:
+ *               phone:
+ *                 type: string
+ *                 pattern: '^1[3-9]\d{9}$'
+ *                 description: 手机号（1开头的11位数字）
+ *                 example: "13800138000"
+ *               code:
+ *                 type: string
+ *                 minLength: 6
+ *                 maxLength: 6
+ *                 description: 验证码（6位数字，开发环境使用当前日期 YYMMDD）
+ *                 example: "260517"
+ *               projectName:
+ *                 type: string
+ *                 description: 项目名称
+ *                 example: "waisik"
+ *     responses:
+ *       200:
+ *         description: 登录成功
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 code:
+ *                   type: number
+ *                   example: 0
+ *                 message:
+ *                   type: string
+ *                   example: "登录成功"
+ *                 data:
+ *                   type: object
+ *                   properties:
+ *                     accessToken:
+ *                       type: string
+ *                       description: 访问令牌
+ *                     refreshToken:
+ *                       type: string
+ *                       description: 刷新令牌
+ *                     expiresIn:
+ *                       type: number
+ *                       description: 过期时间（秒）
+ *                       example: 86400
+ *                     user:
+ *                       type: object
+ *                       description: 用户信息
+ *                 timestamp:
+ *                   type: number
+ *       400:
+ *         description: 参数验证失败
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       401:
+ *         description: 验证码错误或已过期
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
  */
 export const loginByPhone = async (req: Request, res: Response) => {
   const { phone, code, projectName } = Validator.validate(phoneLoginSchema, req.body) as PhoneLoginDto;
@@ -126,7 +252,58 @@ export const loginByPhone = async (req: Request, res: Response) => {
 };
 
 /**
- * 微信登录
+ * @swagger
+ * /auth/login/wechat:
+ *   post:
+ *     summary: 微信小程序登录
+ *     description: 使用微信授权码登录（登录即注册）
+ *     tags:
+ *       - 认证
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - code
+ *               - projectName
+ *             properties:
+ *               code:
+ *                 type: string
+ *                 description: 微信授权码
+ *                 example: "081234abcd"
+ *               projectName:
+ *                 type: string
+ *                 description: 项目名称
+ *                 example: "waisik"
+ *     responses:
+ *       200:
+ *         description: 登录成功
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 code:
+ *                   type: number
+ *                   example: 0
+ *                 message:
+ *                   type: string
+ *                   example: "登录成功"
+ *                 data:
+ *                   type: object
+ *                   properties:
+ *                     accessToken:
+ *                       type: string
+ *                     refreshToken:
+ *                       type: string
+ *                     expiresIn:
+ *                       type: number
+ *                     user:
+ *                       type: object
+ *                 timestamp:
+ *                   type: number
  */
 export const loginByWechat = async (req: Request, res: Response) => {
   const { code, projectName } = Validator.validate(wechatLoginSchema, req.body) as WechatLoginDto;
@@ -220,7 +397,52 @@ export const loginByWechat = async (req: Request, res: Response) => {
 };
 
 /**
- * 刷新 token
+ * @swagger
+ * /auth/refresh:
+ *   post:
+ *     summary: 刷新访问令牌
+ *     description: 使用 refreshToken 获取新的 accessToken
+ *     tags:
+ *       - 认证
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - refreshToken
+ *             properties:
+ *               refreshToken:
+ *                 type: string
+ *                 description: 刷新令牌
+ *     responses:
+ *       200:
+ *         description: Token 刷新成功
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 code:
+ *                   type: number
+ *                   example: 0
+ *                 message:
+ *                   type: string
+ *                   example: "Token 刷新成功"
+ *                 data:
+ *                   type: object
+ *                   properties:
+ *                     accessToken:
+ *                       type: string
+ *                     refreshToken:
+ *                       type: string
+ *                     expiresIn:
+ *                       type: number
+ *                 timestamp:
+ *                   type: number
+ *       401:
+ *         description: Token 无效或已过期
  */
 export const refreshToken = async (req: Request, res: Response) => {
   const { refreshToken } = Validator.validate(refreshTokenSchema, req.body) as RefreshTokenDto;
@@ -281,7 +503,35 @@ export const refreshToken = async (req: Request, res: Response) => {
 };
 
 /**
- * 登出
+ * @swagger
+ * /auth/logout:
+ *   post:
+ *     summary: 用户登出
+ *     description: 撤销当前设备的 refreshToken
+ *     tags:
+ *       - 认证
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: 登出成功
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 code:
+ *                   type: number
+ *                   example: 0
+ *                 message:
+ *                   type: string
+ *                   example: "登出成功"
+ *                 data:
+ *                   type: null
+ *                 timestamp:
+ *                   type: number
+ *       401:
+ *         description: 未授权
  */
 export const logout = async (req: Request, res: Response) => {
   const userId = req.user!.userId;
@@ -296,7 +546,59 @@ export const logout = async (req: Request, res: Response) => {
 };
 
 /**
- * 获取当前用户信息
+ * @swagger
+ * /auth/me:
+ *   get:
+ *     summary: 获取当前用户信息
+ *     description: 获取已登录用户的详细信息
+ *     tags:
+ *       - 认证
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: header
+ *         name: x-project-name
+ *         schema:
+ *           type: string
+ *         description: 项目名称（可选）
+ *     responses:
+ *       200:
+ *         description: 获取成功
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 code:
+ *                   type: number
+ *                   example: 0
+ *                 message:
+ *                   type: string
+ *                   example: "获取成功"
+ *                 data:
+ *                   type: object
+ *                   properties:
+ *                     id:
+ *                       type: string
+ *                     phone:
+ *                       type: string
+ *                     nickname:
+ *                       type: string
+ *                     avatarUrl:
+ *                       type: string
+ *                     globalRole:
+ *                       type: string
+ *                     projectRoles:
+ *                       type: object
+ *                     status:
+ *                       type: string
+ *                     createdAt:
+ *                       type: string
+ *                       format: date-time
+ *                 timestamp:
+ *                   type: number
+ *       401:
+ *         description: 未授权
  */
 export const getCurrentUser = async (req: Request, res: Response) => {
   const userId = req.user!.userId;

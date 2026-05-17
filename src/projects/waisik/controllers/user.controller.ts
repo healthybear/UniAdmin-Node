@@ -26,7 +26,51 @@ export class UserController {
   }
 
   /**
-   * 获取用户信息
+   * @swagger
+   * /v1/waisik/users/{id}:
+   *   get:
+   *     summary: 获取用户信息
+   *     description: 获取指定用户的基本信息和统计数据
+   *     tags:
+   *       - Waisik - 用户
+   *     parameters:
+   *       - in: path
+   *         name: id
+   *         required: true
+   *         schema:
+   *           type: string
+   *         description: 用户ID
+   *     responses:
+   *       200:
+   *         description: 获取成功
+   *         content:
+   *           application/json:
+   *             schema:
+   *               type: object
+   *               properties:
+   *                 code:
+   *                   type: number
+   *                   example: 0
+   *                 message:
+   *                   type: string
+   *                   example: "获取用户信息成功"
+   *                 data:
+   *                   type: object
+   *                   properties:
+   *                     id:
+   *                       type: string
+   *                     nickname:
+   *                       type: string
+   *                     avatarUrl:
+   *                       type: string
+   *                     recordCount:
+   *                       type: number
+   *                     favoriteCount:
+   *                       type: number
+   *                 timestamp:
+   *                   type: number
+   *       404:
+   *         description: 用户不存在
    */
   getUserInfo = async (req: Request, res: Response) => {
     const { id } = req.params;
@@ -62,7 +106,63 @@ export class UserController {
   };
 
   /**
-   * 获取用户的探店笔记列表
+   * @swagger
+   * /v1/waisik/users/{id}/explore-records:
+   *   get:
+   *     summary: 获取用户的探店笔记列表
+   *     description: 分页获取指定用户发布的探店笔记
+   *     tags:
+   *       - Waisik - 用户
+   *     parameters:
+   *       - in: path
+   *         name: id
+   *         required: true
+   *         schema:
+   *           type: string
+   *         description: 用户ID
+   *       - in: query
+   *         name: pageNum
+   *         schema:
+   *           type: number
+   *           default: 1
+   *         description: 页码
+   *       - in: query
+   *         name: pageSize
+   *         schema:
+   *           type: number
+   *           default: 10
+   *         description: 每页数量
+   *     responses:
+   *       200:
+   *         description: 获取成功
+   *         content:
+   *           application/json:
+   *             schema:
+   *               type: object
+   *               properties:
+   *                 code:
+   *                   type: number
+   *                   example: 0
+   *                 message:
+   *                   type: string
+   *                   example: "获取用户笔记列表成功"
+   *                 data:
+   *                   type: object
+   *                   properties:
+   *                     list:
+   *                       type: array
+   *                       items:
+   *                         type: object
+   *                     total:
+   *                       type: number
+   *                     pageNum:
+   *                       type: number
+   *                     pageSize:
+   *                       type: number
+   *                     totalPages:
+   *                       type: number
+   *                 timestamp:
+   *                   type: number
    */
   getUserExploreRecords = async (req: Request, res: Response) => {
     const { id } = req.params;
@@ -99,7 +199,63 @@ export class UserController {
   };
 
   /**
-   * 获取用户的收藏列表
+   * @swagger
+   * /v1/waisik/users/{id}/favorites:
+   *   get:
+   *     summary: 获取用户的收藏列表
+   *     description: 分页获取指定用户的收藏店铺列表
+   *     tags:
+   *       - Waisik - 用户
+   *     parameters:
+   *       - in: path
+   *         name: id
+   *         required: true
+   *         schema:
+   *           type: string
+   *         description: 用户ID
+   *       - in: query
+   *         name: pageNum
+   *         schema:
+   *           type: number
+   *           default: 1
+   *         description: 页码
+   *       - in: query
+   *         name: pageSize
+   *         schema:
+   *           type: number
+   *           default: 10
+   *         description: 每页数量
+   *     responses:
+   *       200:
+   *         description: 获取成功
+   *         content:
+   *           application/json:
+   *             schema:
+   *               type: object
+   *               properties:
+   *                 code:
+   *                   type: number
+   *                   example: 0
+   *                 message:
+   *                   type: string
+   *                   example: "获取用户收藏列表成功"
+   *                 data:
+   *                   type: object
+   *                   properties:
+   *                     list:
+   *                       type: array
+   *                       items:
+   *                         type: object
+   *                     total:
+   *                       type: number
+   *                     pageNum:
+   *                       type: number
+   *                     pageSize:
+   *                       type: number
+   *                     totalPages:
+   *                       type: number
+   *                 timestamp:
+   *                   type: number
    */
   getUserFavorites = async (req: Request, res: Response) => {
     const { id } = req.params;

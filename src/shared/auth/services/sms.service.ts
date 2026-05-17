@@ -39,11 +39,22 @@ class SmsService {
    * 发送验证码
    * 生成并发送短信验证码，包含频率限制检查
    *
+   * 开发/测试环境：直接返回成功，验证码为当前日期（格式：YYMMDD，如 260517）
+   * 生产环境：正常发送短信验证码
+   *
    * @param phone - 手机号
    * @throws {BusinessError} SMS_SEND_TOO_FREQUENT - 发送过于频繁
    * @throws {BusinessError} SMS_SEND_FAILED - 短信发送失败
    */
   async sendVerificationCode(phone: string): Promise<void> {
+    // 开发/测试环境：跳过频率限制和实际发送
+    if (this.isDevEnvironment()) {
+      const dateCode = this.getDateCode();
+      logger.info(`[DEV MODE] 验证码已生成，手机号: ${this.maskPhone(phone)}, 验证码: ${dateCode} (当前日期)`);
+      return;
+    }
+
+    // 生产环境：正常流程
     // 检查发送频率限制
     const canSend = await this.canSendCode(phone);
     if (!canSend) {
@@ -77,6 +88,9 @@ class SmsService {
    * 验证验证码
    * 校验用户输入的验证码是否正确，包含尝试次数限制
    *
+   * 开发/测试环境：验证码为当前日期（格式：YYMMDD，如 260517）
+   * 生产环境：验证 Redis 中存储的验证码
+   *
    * @param phone - 手机号
    * @param code - 验证码
    * @throws {BusinessError} SMS_CODE_EXPIRED - 验证码已过期或不存在
@@ -84,6 +98,21 @@ class SmsService {
    * @throws {BusinessError} SMS_CODE_INVALID - 验证码错误
    */
   async verifyCode(phone: string, code: string): Promise<void> {
+    // 开发/测试环境：验证日期格式验证码
+    if (this.isDevEnvironment()) {
+      const dateCode = this.getDateCode();
+      if (code === dateCode) {
+        logger.info(`[DEV MODE] 验证码验证成功，手机号: ${this.maskPhone(phone)}, 验证码: ${code}`);
+        return;
+      } else {
+        throw new BusinessError({
+          code: ERROR_CODES.SMS_CODE_INVALID,
+          message: `验证码错误，开发环境请使用当前日期作为验证码（格式：YYMMDD，今天是 ${dateCode}）`,
+        });
+      }
+    }
+
+    // 生产环境：正常验证流程
     const codeData = await this.getCode(phone);
 
     if (!codeData) {
@@ -353,6 +382,30 @@ class SmsService {
       return phone;
     }
     return `${phone.slice(0, 3)}****${phone.slice(7)}`;
+  }
+
+  /**
+   * 判断是否为开发/测试环境
+   *
+   * @returns 是否为开发/测试环境
+   */
+  private isDevEnvironment(): boolean {
+    const env = config.server.env;
+    return env === 'development' || env === 'test';
+  }
+
+  /**
+   * 获取当前日期验证码
+   * 格式：YYMMDD（如 2026-05-17 -> 260517）
+   *
+   * @returns 日期格式的验证码
+   */
+  private getDateCode(): string {
+    const now = new Date();
+    const year = now.getFullYear().toString().slice(-2); // 取年份后两位
+    const month = (now.getMonth() + 1).toString().padStart(2, '0'); // 月份补零
+    const day = now.getDate().toString().padStart(2, '0'); // 日期补零
+    return `${year}${month}${day}`;
   }
 }
 

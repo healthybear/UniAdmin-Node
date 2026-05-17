@@ -11,8 +11,8 @@
     "cert:generate": "bash scripts/generate-cert.sh",
     "cert:setup-mkcert": "bash scripts/setup-mkcert.sh",
     "ngrok": "bash scripts/start-ngrok.sh",
-    "dev:https": "ENABLE_HTTPS=true npm run dev",
-    "dev:ngrok": "SERVER_MODE=ngrok npm run dev"
+    "dev:https": "cross-env ENABLE_HTTPS=true pnpm run dev",
+    "dev:ngrok": "cross-env SERVER_MODE=ngrok pnpm run dev"
   },
   "keywords": [
     "express",
@@ -48,7 +48,12 @@
     "@types/cors": "^2.8.19",
     "@types/jsonwebtoken": "^9.0.10",
     "@types/multer": "^2.1.0",
+    "@types/swagger-jsdoc": "^6.0.4",
+    "@types/swagger-ui-express": "^4.1.8",
+    "cross-env": "^10.1.0",
     "nodemon": "^3.1.14",
+    "swagger-jsdoc": "^6.2.8",
+    "swagger-ui-express": "^5.0.1",
     "tsx": "^4.21.0"
   }
 }
