@@ -8,7 +8,7 @@ import path from 'path';
 import fs from 'fs/promises';
 import { BusinessError } from '../../../shared/errors/BusinessError';
 import { ERROR_CODES } from '../../../shared/constants/errorCodes';
-import config from '../config';
+import config from '../project.config';
 
 /**
  * 图片上传服务类
@@ -20,8 +20,13 @@ export class UploadService {
    * @returns 图片 URL
    */
   async uploadImage(file: any): Promise<string> {
+    const uploadConfig = config.custom?.upload;
+    if (!uploadConfig) {
+      throw new Error('Upload configuration not found');
+    }
+
     // 验证文件类型
-    if (!config.upload.allowedFormats.includes(file.mimetype)) {
+    if (!uploadConfig.allowedFormats.includes(file.mimetype)) {
       throw new BusinessError({
         code: ERROR_CODES.INVALID_PARAMETER,
         message: '不支持的图片格式，仅支持 jpg、png、webp',
@@ -29,7 +34,7 @@ export class UploadService {
     }
 
     // 验证文件大小
-    if (file.size > config.upload.maxSize) {
+    if (file.size > uploadConfig.maxSize) {
       throw new BusinessError({
         code: ERROR_CODES.INVALID_PARAMETER,
         message: '图片大小不能超过 5MB',
@@ -43,7 +48,7 @@ export class UploadService {
     const filename = `${timestamp}_${random}${ext}`;
 
     // 构建保存路径
-    const uploadDir = path.join(process.cwd(), config.upload.localPath);
+    const uploadDir = path.join(process.cwd(), uploadConfig.localPath);
     const filePath = path.join(uploadDir, filename);
 
     // 确保上传目录存在
@@ -62,9 +67,14 @@ export class UploadService {
    * @param url - 图片 URL
    */
   async deleteImage(url: string): Promise<void> {
+    const uploadConfig = config.custom?.upload;
+    if (!uploadConfig) {
+      throw new Error('Upload configuration not found');
+    }
+
     // 从 URL 提取文件名
     const filename = path.basename(url);
-    const filePath = path.join(process.cwd(), config.upload.localPath, filename);
+    const filePath = path.join(process.cwd(), uploadConfig.localPath, filename);
 
     try {
       await fs.unlink(filePath);

@@ -6,6 +6,8 @@
 
 import { Router } from 'express';
 import { Connection } from 'mongoose';
+import { asyncHandler } from '../../../shared/utils/asyncHandler';
+import { logger } from '../../../shared/utils/logger';
 import { createShopRoutes } from './shop.routes';
 import { createExploreRecordRoutes } from './explore-record.routes';
 import { createCategoryRoutes } from './category.routes';
@@ -22,9 +24,9 @@ export function createWaisikRoutes(connection: Connection): Router {
   const router = Router();
 
   // 添加测试路由
-  router.get('/test', (_req, res) => {
+  router.get('/test', asyncHandler((_req, res) => {
     res.json({ message: 'Waisik routes working!' });
-  });
+  }));
 
   // 注册子路由
   const shopRoutes = createShopRoutes(connection);
@@ -43,7 +45,7 @@ export function createWaisikRoutes(connection: Connection): Router {
   router.use('/users', userRoutes);
   router.use('/upload', uploadRoutes);
 
-  console.log('Waisik sub-routes registered:', {
+  logger.info('Waisik sub-routes registered', {
     shops: !!shopRoutes,
     exploreRecords: !!exploreRecordRoutes,
     categories: !!categoryRoutes,

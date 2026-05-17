@@ -1,3 +1,10 @@
+/**
+ * 认证中间件
+ *
+ * 提供 JWT 认证和权限验证功能
+ * 包括 token 验证、用户信息提取、角色权限检查、项目权限检查、设备信息提取等
+ */
+
 import { Request, Response, NextFunction } from 'express';
 import { jwtService } from '../auth/services/jwt.service';
 import { BusinessError } from '../errors/BusinessError';

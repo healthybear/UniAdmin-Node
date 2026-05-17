@@ -1,3 +1,11 @@
+/**
+ * 错误处理中间件
+ *
+ * 统一处理应用中的所有错误
+ * 包括业务错误、Mongoose 验证错误、类型转换错误等
+ * 自动记录错误日志并返回标准化的错误响应
+ */
+
 import { Request, Response, NextFunction } from 'express';
 import { BusinessError } from '../errors/BusinessError';
 import { ResponseUtil } from '../utils/response';

@@ -1,3 +1,10 @@
+/**
+ * 请求日志中间件
+ *
+ * 记录所有 HTTP 请求的详细信息
+ * 包括请求方法、URL、IP、User-Agent、响应状态码、处理时间等
+ */
+
 import { Request, Response, NextFunction } from 'express';
 import { logger } from '../utils/logger';
 

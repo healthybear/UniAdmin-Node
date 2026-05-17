@@ -1,3 +1,10 @@
+/**
+ * 404 路由未找到中间件
+ *
+ * 处理所有未匹配到的路由请求
+ * 返回标准化的 404 错误响应
+ */
+
 import { Request, Response, NextFunction } from 'express';
 import { ResponseUtil } from '../utils/response';
 import { ERROR_CODES, ERROR_MESSAGES } from '../constants/errorCodes';

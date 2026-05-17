@@ -11,7 +11,7 @@
 
 import { Schema, Document, Model } from 'mongoose';
 import { databaseManager } from '../../../shared/database';
-import { demoConfig } from '../config';
+import demoConfig from '../project.config';
 
 export interface IUser extends Document {
   name: string;
