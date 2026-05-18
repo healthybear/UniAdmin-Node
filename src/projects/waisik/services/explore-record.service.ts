@@ -175,6 +175,11 @@ export class ExploreRecordService {
     await this.shopService.updateShopStats(dto.shop, 'reviewCount', 1);
     await this.shopService.updateShopRating(dto.shop);
 
+    // 更新用户的笔记数
+    await UserModel.findByIdAndUpdate(userId, {
+      $inc: { recordCount: 1 },
+    });
+
     return record.toObject() as any;
   }
 
@@ -229,6 +234,7 @@ export class ExploreRecordService {
    */
   async deleteExploreRecord(recordId: string, userId: string): Promise<void> {
     const ExploreRecordModel = getExploreRecordModel(this.connection);
+    const UserModel = getUserModel(this.connection);
 
     const record = await ExploreRecordModel.findById(recordId);
     if (!record) {
@@ -254,6 +260,11 @@ export class ExploreRecordService {
     // 更新店铺统计
     await this.shopService.updateShopStats(shopId, 'reviewCount', -1);
     await this.shopService.updateShopRating(shopId);
+
+    // 更新用户的笔记数
+    await UserModel.findByIdAndUpdate(userId, {
+      $inc: { recordCount: -1 },
+    });
   }
 
   /**

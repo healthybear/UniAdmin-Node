@@ -15,6 +15,13 @@ import { createFavoriteRoutes } from './favorite.routes';
 import { createLikeRoutes } from './like.routes';
 import { createUserRoutes } from './user.routes';
 import { createUploadRoutes } from './upload.routes';
+import { createCommentRoutes } from './comment.routes';
+import { createFollowRoutes } from './follow.routes';
+import { createExploreRoutes } from './explore.routes';
+import { createSearchRoutes } from './search.routes';
+import { createNotificationRoutes } from './notification.routes';
+import { createReportRoutes } from './report.routes';
+import { createStatsRoutes } from './stats.routes';
 
 /**
  * 创建 Waisik 项目路由
@@ -36,6 +43,13 @@ export function createWaisikRoutes(connection: Connection): Router {
   const likeRoutes = createLikeRoutes(connection);
   const userRoutes = createUserRoutes(connection);
   const uploadRoutes = createUploadRoutes(connection);
+  const commentRoutes = createCommentRoutes(connection);
+  const followRoutes = createFollowRoutes(connection);
+  const exploreRoutes = createExploreRoutes(connection);
+  const searchRoutes = createSearchRoutes(connection);
+  const notificationRoutes = createNotificationRoutes(connection);
+  const reportRoutes = createReportRoutes(connection);
+  const statsRoutes = createStatsRoutes(connection);
 
   router.use('/shops', shopRoutes);
   router.use('/explore-records', exploreRecordRoutes);
@@ -44,6 +58,13 @@ export function createWaisikRoutes(connection: Connection): Router {
   router.use('/likes', likeRoutes);
   router.use('/users', userRoutes);
   router.use('/upload', uploadRoutes);
+  router.use('/comments', commentRoutes);
+  router.use('/follows', followRoutes);
+  router.use('/explore', exploreRoutes);
+  router.use('/search', searchRoutes);
+  router.use('/notifications', notificationRoutes);
+  router.use('/reports', reportRoutes);
+  router.use('/stats', statsRoutes);
 
   logger.info('Waisik sub-routes registered', {
     shops: !!shopRoutes,
@@ -53,6 +74,13 @@ export function createWaisikRoutes(connection: Connection): Router {
     likes: !!likeRoutes,
     users: !!userRoutes,
     upload: !!uploadRoutes,
+    comments: !!commentRoutes,
+    follows: !!followRoutes,
+    explore: !!exploreRoutes,
+    search: !!searchRoutes,
+    notifications: !!notificationRoutes,
+    reports: !!reportRoutes,
+    stats: !!statsRoutes,
   });
 
   return router;

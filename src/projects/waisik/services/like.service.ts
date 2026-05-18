@@ -12,6 +12,7 @@ import { BusinessError } from '../../../shared/errors/BusinessError';
 import { ERROR_CODES } from '../../../shared/constants/errorCodes';
 import { ShopService } from './shop.service';
 import { ExploreRecordService } from './explore-record.service';
+import { NotificationService } from './notification.service';
 
 /**
  * 点赞服务类
@@ -20,11 +21,13 @@ export class LikeService {
   private connection: Connection;
   private shopService: ShopService;
   private exploreRecordService: ExploreRecordService;
+  private notificationService: NotificationService;
 
   constructor(connection: Connection) {
     this.connection = connection;
     this.shopService = new ShopService(connection);
     this.exploreRecordService = new ExploreRecordService(connection);
+    this.notificationService = new NotificationService(connection);
   }
 
   /**
@@ -65,6 +68,25 @@ export class LikeService {
 
     // 更新目标点赞数
     await this.updateTargetLikeCount(targetType, targetId, 1);
+
+    // 创建通知（仅对探店笔记点赞时通知）
+    if (targetType === 'explore_record') {
+      try {
+        const ExploreRecordModel = getExploreRecordModel(this.connection);
+        const record = await ExploreRecordModel.findById(targetId);
+        if (record) {
+          await this.notificationService.createNotification(
+            record.user.toString(),
+            userId,
+            'like_record',
+            '赞了你的笔记',
+            targetId
+          );
+        }
+      } catch (error) {
+        console.warn('Failed to create notification:', error);
+      }
+    }
   }
 
   /**

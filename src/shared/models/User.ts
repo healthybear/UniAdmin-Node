@@ -31,6 +31,9 @@ export interface IUser extends Document {
   status: AccountStatus;
   wechat?: IWechatInfo;
   devices: IDevice[];
+  followerCount: number;
+  followingCount: number;
+  recordCount: number;
   lastLoginAt?: Date;
   lastLoginIp?: string;
   createdAt: Date;
@@ -144,6 +147,27 @@ const userSchema = new Schema<IUser>(
       },
     ],
 
+    // 粉丝数量
+    followerCount: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+
+    // 关注数量
+    followingCount: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+
+    // 笔记数量
+    recordCount: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+
     // 最后登录时间
     lastLoginAt: Date,
 
@@ -165,6 +189,9 @@ userSchema.index({ globalRole: 1 });
 userSchema.index({ status: 1 });
 userSchema.index({ 'devices.deviceId': 1 });
 userSchema.index({ createdAt: -1 });
+
+// 文本搜索索引（昵称、手机号）
+userSchema.index({ nickname: 'text', phone: 'text' });
 
 // ============ 中间件 ============
 

@@ -33,6 +33,7 @@ export interface IShopDocument extends Document {
   reviewCount: number;
   favoriteCount: number;
   likeCount: number;
+  viewCount: number;
   status: EntityStatus;
   createdAt: Date;
   updatedAt: Date;
@@ -157,6 +158,13 @@ const shopSchema = new Schema<IShopDocument>(
       min: 0,
     },
 
+    // 浏览量
+    viewCount: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+
     // 状态
     status: {
       type: String,
@@ -187,6 +195,9 @@ shopSchema.index({ favoriteCount: -1, likeCount: -1 });
 
 // 状态索引
 shopSchema.index({ status: 1 });
+
+// 文本搜索索引（店铺名称、地址、描述）
+shopSchema.index({ name: 'text', address: 'text', description: 'text' });
 
 // ============ 虚拟字段 ============
 

@@ -30,6 +30,8 @@ export interface IExploreRecordDocument extends Document {
   location?: ILocation;
   // 统计
   likeCount: number;
+  commentCount: number;
+  viewCount: number;
   // 时间和状态
   visitDate?: Date;
   status: RecordStatus;
@@ -164,6 +166,20 @@ const exploreRecordSchema = new Schema<IExploreRecordDocument>(
       min: 0,
     },
 
+    // 评论数量
+    commentCount: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+
+    // 浏览量
+    viewCount: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+
     // ============ 时间和状态 ============
 
     // 探店日期
@@ -204,6 +220,9 @@ exploreRecordSchema.index({ rating: -1 });
 
 // 点赞数索引（热门排序）
 exploreRecordSchema.index({ likeCount: -1 });
+
+// 文本搜索索引（店铺名称、菜品名称、内容、标签）
+exploreRecordSchema.index({ restaurantName: 'text', foodName: 'text', content: 'text', tags: 'text' });
 
 // ============ 静态方法 ============
 
