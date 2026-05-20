@@ -45,13 +45,13 @@ export class ReportService {
     // 检查今日举报次数（最多 10 次）
     const todayCount = await ReportModel.countByReporterToday(reporterId);
     if (todayCount >= 10) {
-      throw new BusinessError(ERROR_CODES.BUSINESS_ERROR, '今日举报次数已达上限（10 次）');
+      throw new BusinessError({ code: ERROR_CODES.INVALID_REQUEST, message: '今日举报次数已达上限（10 次）' });
     }
 
     // 检查是否重复举报
     const isDuplicate = await ReportModel.checkDuplicate(reporterId, targetType, targetId);
     if (isDuplicate) {
-      throw new BusinessError(ERROR_CODES.BUSINESS_ERROR, '您已举报过该内容');
+      throw new BusinessError({ code: ERROR_CODES.INVALID_REQUEST, message: '您已举报过该内容' });
     }
 
     // 创建举报
@@ -61,7 +61,7 @@ export class ReportService {
       targetId: new Types.ObjectId(targetId),
       reason,
       description,
-    });
+    } as any);
 
     return report;
   }
@@ -121,16 +121,16 @@ export class ReportService {
 
     const report = await ReportModel.findById(reportId);
     if (!report) {
-      throw new BusinessError(ERROR_CODES.RESOURCE_NOT_FOUND, '举报不存在');
+      throw new BusinessError({ code: ERROR_CODES.RESOURCE_NOT_FOUND, message: '举报不存在' });
     }
 
     if (report.status !== 'pending' && report.status !== 'processing') {
-      throw new BusinessError(ERROR_CODES.BUSINESS_ERROR, '该举报已处理');
+      throw new BusinessError({ code: ERROR_CODES.INVALID_REQUEST, message: '该举报已处理' });
     }
 
     // 更新举报状态
     report.status = status;
-    report.handler = new Types.ObjectId(handlerId);
+    report.handler = new Types.ObjectId(handlerId) as any;
     report.handleResult = handleResult;
     await report.save();
   }
@@ -210,7 +210,7 @@ export class ReportService {
         const ExploreRecordModel = getExploreRecordModel(this.connection);
         const record = await ExploreRecordModel.findById(targetId);
         if (!record) {
-          throw new BusinessError(ERROR_CODES.RESOURCE_NOT_FOUND, '笔记不存在');
+          throw new BusinessError({ code: ERROR_CODES.RESOURCE_NOT_FOUND, message: '笔记不存在' });
         }
         break;
       }
@@ -218,7 +218,7 @@ export class ReportService {
         const CommentModel = getCommentModel(this.connection);
         const comment = await CommentModel.findById(targetId);
         if (!comment) {
-          throw new BusinessError(ERROR_CODES.RESOURCE_NOT_FOUND, '评论不存在');
+          throw new BusinessError({ code: ERROR_CODES.RESOURCE_NOT_FOUND, message: '评论不存在' });
         }
         break;
       }
@@ -226,7 +226,7 @@ export class ReportService {
         const UserModel = getUserModel(this.connection);
         const user = await UserModel.findById(targetId);
         if (!user) {
-          throw new BusinessError(ERROR_CODES.RESOURCE_NOT_FOUND, '用户不存在');
+          throw new BusinessError({ code: ERROR_CODES.RESOURCE_NOT_FOUND, message: '用户不存在' });
         }
         break;
       }

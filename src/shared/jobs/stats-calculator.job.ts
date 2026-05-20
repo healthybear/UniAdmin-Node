@@ -10,6 +10,7 @@ import { Connection } from 'mongoose';
 import { StatsService } from '../../projects/waisik/services/stats.service';
 import { getUserModel } from '../models/User';
 import { getShopModel } from '../../projects/waisik/models/Shop';
+import { AccountStatus } from '../types/auth.types';
 import { logger } from '../utils/logger';
 
 /**
@@ -32,7 +33,7 @@ export function scheduleStatsCalculation(connection: Connection): void {
       // 2. 计算所有用户的统计数据
       logger.info('计算用户统计数据...');
       const UserModel = getUserModel(connection);
-      const users = await UserModel.find({ status: 'active' }).select('_id');
+      const users = await UserModel.find({ status: AccountStatus.ACTIVE } as any).select('_id');
 
       let userCount = 0;
       for (const user of users) {

@@ -121,6 +121,7 @@ const userSchema = new Schema<IUser>(
       unionid: {
         type: String,
         sparse: true,
+        unique: true,
       },
       nickname: String,
       avatarUrl: String,
@@ -182,9 +183,7 @@ const userSchema = new Schema<IUser>(
 
 // ============ 索引 ============
 
-userSchema.index({ phone: 1 });
-userSchema.index({ 'wechat.openid': 1 });
-userSchema.index({ 'wechat.unionid': 1 });
+// phone、wechat.openid 和 wechat.unionid 字段已在 schema 中定义为 unique，会自动创建索引
 userSchema.index({ globalRole: 1 });
 userSchema.index({ status: 1 });
 userSchema.index({ 'devices.deviceId': 1 });

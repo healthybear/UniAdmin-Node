@@ -94,7 +94,7 @@ export class CommentController {
    *         description: 笔记不存在
    */
   createComment = async (req: Request, res: Response) => {
-    const userId = req.user!.id;
+    const userId = req.user!.userId;
     const dto = Validator.validate(CreateCommentSchema, req.body);
 
     const comment = await this.commentService.createComment(
@@ -151,7 +151,7 @@ export class CommentController {
    *         description: 笔记或评论不存在
    */
   replyComment = async (req: Request, res: Response) => {
-    const userId = req.user!.id;
+    const userId = req.user!.userId;
     const dto = Validator.validate(ReplyCommentSchema, req.body);
 
     const comment = await this.commentService.replyComment(
@@ -283,8 +283,8 @@ export class CommentController {
    *         description: 评论不存在
    */
   deleteComment = async (req: Request, res: Response) => {
-    const userId = req.user!.id;
-    const commentId = req.params.id;
+    const userId = req.user!.userId;
+    const commentId = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
 
     await this.commentService.deleteComment(userId, commentId);
 
@@ -319,8 +319,8 @@ export class CommentController {
    *         description: 评论不存在
    */
   likeComment = async (req: Request, res: Response) => {
-    const userId = req.user!.id;
-    const commentId = req.params.id;
+    const userId = req.user!.userId;
+    const commentId = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
 
     await this.commentService.likeComment(userId, commentId);
 
@@ -355,8 +355,8 @@ export class CommentController {
    *         description: 评论不存在
    */
   unlikeComment = async (req: Request, res: Response) => {
-    const userId = req.user!.id;
-    const commentId = req.params.id;
+    const userId = req.user!.userId;
+    const commentId = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
 
     await this.commentService.unlikeComment(userId, commentId);
 

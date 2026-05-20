@@ -8,8 +8,6 @@ import { Connection, Types } from 'mongoose';
 import { getExploreRecordModel } from '../models/ExploreRecord';
 import { getShopModel } from '../models/Shop';
 import { getFollowModel } from '../models/Follow';
-import { BusinessError } from '../../../shared/errors/BusinessError';
-import { ERROR_CODES } from '../../../shared/constants/errorCodes';
 import { redisManager } from '../../../shared/redis/RedisManager';
 
 /**
@@ -304,7 +302,7 @@ export class ExploreService {
       const shops = await ShopModel.find({
         category: new Types.ObjectId(categoryId),
         status: 'active',
-      }).select('_id');
+      } as any).select('_id');
 
       const shopIds = shops.map((s) => s._id);
       query.shop = { $in: shopIds };

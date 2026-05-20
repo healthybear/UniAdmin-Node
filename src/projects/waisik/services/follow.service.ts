@@ -34,19 +34,19 @@ export class FollowService {
 
     // 不能关注自己
     if (followerId === followingId) {
-      throw new BusinessError(ERROR_CODES.BUSINESS_ERROR, '不能关注自己');
+      throw new BusinessError({ code: ERROR_CODES.INVALID_REQUEST, message: '不能关注自己' });
     }
 
     // 验证被关注用户是否存在
     const targetUser = await UserModel.findById(followingId);
     if (!targetUser) {
-      throw new BusinessError(ERROR_CODES.RESOURCE_NOT_FOUND, '用户不存在');
+      throw new BusinessError({ code: ERROR_CODES.RESOURCE_NOT_FOUND, message: '用户不存在' });
     }
 
     // 检查是否已关注
     const existing = await FollowModel.isFollowing(followerId, followingId);
     if (existing) {
-      throw new BusinessError(ERROR_CODES.BUSINESS_ERROR, '已经关注该用户');
+      throw new BusinessError({ code: ERROR_CODES.INVALID_REQUEST, message: '已经关注该用户' });
     }
 
     // 检查关注数量限制（最多 1000 人）
@@ -55,14 +55,14 @@ export class FollowService {
     } as any);
 
     if (followingCount >= 1000) {
-      throw new BusinessError(ERROR_CODES.BUSINESS_ERROR, '关注数量已达上限（1000 人）');
+      throw new BusinessError({ code: ERROR_CODES.INVALID_REQUEST, message: '关注数量已达上限（1000 人）' });
     }
 
     // 创建关注关系
     await FollowModel.create({
       follower: new Types.ObjectId(followerId),
       following: new Types.ObjectId(followingId),
-    });
+    } as any);
 
     // 更新用户计数字段
     await Promise.all([
@@ -95,7 +95,7 @@ export class FollowService {
     // 检查是否已关注
     const existing = await FollowModel.isFollowing(followerId, followingId);
     if (!existing) {
-      throw new BusinessError(ERROR_CODES.BUSINESS_ERROR, '尚未关注该用户');
+      throw new BusinessError({ code: ERROR_CODES.INVALID_REQUEST, message: '尚未关注该用户' });
     }
 
     // 删除关注关系

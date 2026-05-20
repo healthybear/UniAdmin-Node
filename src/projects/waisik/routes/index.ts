@@ -22,6 +22,7 @@ import { createSearchRoutes } from './search.routes';
 import { createNotificationRoutes } from './notification.routes';
 import { createReportRoutes } from './report.routes';
 import { createStatsRoutes } from './stats.routes';
+import { createAdminRoutes } from './admin.routes';
 
 /**
  * 创建 Waisik 项目路由
@@ -50,6 +51,7 @@ export function createWaisikRoutes(connection: Connection): Router {
   const notificationRoutes = createNotificationRoutes(connection);
   const reportRoutes = createReportRoutes(connection);
   const statsRoutes = createStatsRoutes(connection);
+  const adminRoutes = createAdminRoutes(connection);
 
   router.use('/shops', shopRoutes);
   router.use('/explore-records', exploreRecordRoutes);
@@ -65,6 +67,7 @@ export function createWaisikRoutes(connection: Connection): Router {
   router.use('/notifications', notificationRoutes);
   router.use('/reports', reportRoutes);
   router.use('/stats', statsRoutes);
+  router.use('/admin', adminRoutes);
 
   logger.info('Waisik sub-routes registered', {
     shops: !!shopRoutes,
@@ -81,6 +84,7 @@ export function createWaisikRoutes(connection: Connection): Router {
     notifications: !!notificationRoutes,
     reports: !!reportRoutes,
     stats: !!statsRoutes,
+    admin: !!adminRoutes,
   });
 
   return router;

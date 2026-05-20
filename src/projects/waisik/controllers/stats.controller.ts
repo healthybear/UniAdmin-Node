@@ -37,7 +37,7 @@ export class StatsController {
    *         description: 未登录
    */
   getUserOverview = async (req: Request, res: Response) => {
-    const userId = req.user!.id;
+    const userId = req.user!.userId;
     const stats = await this.statsService.getUserStats(userId);
 
     return successResponse(res, stats?.overview || null);
@@ -60,7 +60,7 @@ export class StatsController {
    *         description: 未登录
    */
   getUserTrend = async (req: Request, res: Response) => {
-    const userId = req.user!.id;
+    const userId = req.user!.userId;
     const stats = await this.statsService.getUserStats(userId);
 
     return successResponse(res, stats?.trend || null);
@@ -83,7 +83,7 @@ export class StatsController {
    *         description: 未登录
    */
   getUserCategory = async (req: Request, res: Response) => {
-    const userId = req.user!.id;
+    const userId = req.user!.userId;
     const stats = await this.statsService.getUserStats(userId);
 
     return successResponse(res, stats?.categoryDistribution || []);
@@ -106,7 +106,7 @@ export class StatsController {
    *         description: 未登录
    */
   getUserPrice = async (req: Request, res: Response) => {
-    const userId = req.user!.id;
+    const userId = req.user!.userId;
     const stats = await this.statsService.getUserStats(userId);
 
     return successResponse(res, stats?.priceDistribution || []);
@@ -129,7 +129,7 @@ export class StatsController {
    *         description: 未登录
    */
   getUserRating = async (req: Request, res: Response) => {
-    const userId = req.user!.id;
+    const userId = req.user!.userId;
     const stats = await this.statsService.getUserStats(userId);
 
     return successResponse(res, stats?.ratingDistribution || []);
@@ -152,7 +152,7 @@ export class StatsController {
    *         description: 未登录
    */
   getUserTopShops = async (req: Request, res: Response) => {
-    const userId = req.user!.id;
+    const userId = req.user!.userId;
     const stats = await this.statsService.getUserStats(userId);
 
     return successResponse(res, stats?.topShops || []);
@@ -175,7 +175,7 @@ export class StatsController {
    *         description: 未登录
    */
   getUserGeoHeatmap = async (req: Request, res: Response) => {
-    const userId = req.user!.id;
+    const userId = req.user!.userId;
     const stats = await this.statsService.getUserStats(userId);
 
     return successResponse(res, stats?.geoHeatmap || []);
@@ -198,7 +198,7 @@ export class StatsController {
    *         description: 未登录
    */
   getUserTimeHeatmap = async (req: Request, res: Response) => {
-    const userId = req.user!.id;
+    const userId = req.user!.userId;
     const stats = await this.statsService.getUserStats(userId);
 
     return successResponse(res, stats?.timeHeatmap || []);
@@ -221,7 +221,7 @@ export class StatsController {
    *         description: 未登录
    */
   getUserTags = async (req: Request, res: Response) => {
-    const userId = req.user!.id;
+    const userId = req.user!.userId;
     const stats = await this.statsService.getUserStats(userId);
 
     return successResponse(res, stats?.tagCloud || []);
@@ -239,7 +239,7 @@ export class StatsController {
    *       200:
    *         description: 查询成功
    */
-  getPlatformOverview = async (req: Request, res: Response) => {
+  getPlatformOverview = async (_req: Request, res: Response) => {
     const stats = await this.statsService.getPlatformStats();
 
     return successResponse(res, stats?.overview || null);
@@ -257,7 +257,7 @@ export class StatsController {
    *       200:
    *         description: 查询成功
    */
-  getPlatformGrowth = async (req: Request, res: Response) => {
+  getPlatformGrowth = async (_req: Request, res: Response) => {
     const stats = await this.statsService.getPlatformStats();
 
     return successResponse(res, stats?.growthTrend || null);
@@ -275,7 +275,7 @@ export class StatsController {
    *       200:
    *         description: 查询成功
    */
-  getPlatformCategories = async (req: Request, res: Response) => {
+  getPlatformCategories = async (_req: Request, res: Response) => {
     const stats = await this.statsService.getPlatformStats();
 
     return successResponse(res, stats?.topCategories || []);
@@ -293,7 +293,7 @@ export class StatsController {
    *       200:
    *         description: 查询成功
    */
-  getPlatformShops = async (req: Request, res: Response) => {
+  getPlatformShops = async (_req: Request, res: Response) => {
     const stats = await this.statsService.getPlatformStats();
 
     return successResponse(res, stats?.topShops || []);
@@ -311,7 +311,7 @@ export class StatsController {
    *       200:
    *         description: 查询成功
    */
-  getPlatformRecords = async (req: Request, res: Response) => {
+  getPlatformRecords = async (_req: Request, res: Response) => {
     const stats = await this.statsService.getPlatformStats();
 
     return successResponse(res, stats?.topRecords || []);
@@ -329,7 +329,7 @@ export class StatsController {
    *       200:
    *         description: 查询成功
    */
-  getPlatformUsers = async (req: Request, res: Response) => {
+  getPlatformUsers = async (_req: Request, res: Response) => {
     const stats = await this.statsService.getPlatformStats();
 
     return successResponse(res, stats?.topUsers || []);
@@ -357,7 +357,7 @@ export class StatsController {
    *         description: 店铺不存在
    */
   getShopOverview = async (req: Request, res: Response) => {
-    const { shopId } = req.params;
+    const shopId = Array.isArray(req.params.shopId) ? req.params.shopId[0] : req.params.shopId;
     const stats = await this.statsService.getShopStats(shopId);
 
     return successResponse(res, stats?.overview || null);
@@ -385,7 +385,7 @@ export class StatsController {
    *         description: 店铺不存在
    */
   getShopTrend = async (req: Request, res: Response) => {
-    const { shopId } = req.params;
+    const shopId = Array.isArray(req.params.shopId) ? req.params.shopId[0] : req.params.shopId;
     const stats = await this.statsService.getShopStats(shopId);
 
     return successResponse(res, stats?.trend || null);
@@ -413,7 +413,7 @@ export class StatsController {
    *         description: 店铺不存在
    */
   getShopRatingTrend = async (req: Request, res: Response) => {
-    const { shopId } = req.params;
+    const shopId = Array.isArray(req.params.shopId) ? req.params.shopId[0] : req.params.shopId;
     const stats = await this.statsService.getShopStats(shopId);
 
     return successResponse(res, stats?.ratingTrend || []);
@@ -441,7 +441,7 @@ export class StatsController {
    *         description: 店铺不存在
    */
   getShopRatingDistribution = async (req: Request, res: Response) => {
-    const { shopId } = req.params;
+    const shopId = Array.isArray(req.params.shopId) ? req.params.shopId[0] : req.params.shopId;
     const stats = await this.statsService.getShopStats(shopId);
 
     return successResponse(res, stats?.ratingDistribution || []);
@@ -469,7 +469,7 @@ export class StatsController {
    *         description: 店铺不存在
    */
   getShopTopRecords = async (req: Request, res: Response) => {
-    const { shopId } = req.params;
+    const shopId = Array.isArray(req.params.shopId) ? req.params.shopId[0] : req.params.shopId;
     const stats = await this.statsService.getShopStats(shopId);
 
     return successResponse(res, stats?.topRecords || []);
@@ -497,7 +497,7 @@ export class StatsController {
    *         description: 店铺不存在
    */
   getShopTopVisitors = async (req: Request, res: Response) => {
-    const { shopId } = req.params;
+    const shopId = Array.isArray(req.params.shopId) ? req.params.shopId[0] : req.params.shopId;
     const stats = await this.statsService.getShopStats(shopId);
 
     return successResponse(res, stats?.topVisitors || []);

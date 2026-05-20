@@ -65,7 +65,7 @@ export class NotificationService {
       content,
       relatedRecord: relatedRecordId ? new Types.ObjectId(relatedRecordId) : null,
       relatedComment: relatedCommentId ? new Types.ObjectId(relatedCommentId) : null,
-    });
+    } as any);
   }
 
   /**
@@ -130,12 +130,12 @@ export class NotificationService {
 
     const notification = await NotificationModel.findById(notificationId);
     if (!notification) {
-      throw new BusinessError(ERROR_CODES.RESOURCE_NOT_FOUND, '通知不存在');
+      throw new BusinessError({ code: ERROR_CODES.RESOURCE_NOT_FOUND, message: '通知不存在' });
     }
 
     // 验证是否为通知接收者
     if (notification.recipient.toString() !== userId) {
-      throw new BusinessError(ERROR_CODES.FORBIDDEN, '无权操作该通知');
+      throw new BusinessError({ code: ERROR_CODES.FORBIDDEN, message: '无权操作该通知' });
     }
 
     await NotificationModel.markAsRead(notificationId);
@@ -161,12 +161,12 @@ export class NotificationService {
 
     const notification = await NotificationModel.findById(notificationId);
     if (!notification) {
-      throw new BusinessError(ERROR_CODES.RESOURCE_NOT_FOUND, '通知不存在');
+      throw new BusinessError({ code: ERROR_CODES.RESOURCE_NOT_FOUND, message: '通知不存在' });
     }
 
     // 验证是否为通知接收者
     if (notification.recipient.toString() !== userId) {
-      throw new BusinessError(ERROR_CODES.FORBIDDEN, '无权操作该通知');
+      throw new BusinessError({ code: ERROR_CODES.FORBIDDEN, message: '无权操作该通知' });
     }
 
     await NotificationModel.findByIdAndDelete(notificationId);

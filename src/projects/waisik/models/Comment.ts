@@ -38,8 +38,8 @@ export interface ICommentDocument extends Document {
  * 评论模型接口
  */
 export interface ICommentModel extends Model<ICommentDocument> {
-  findByRecord(recordId: string, limit?: number): Promise<ICommentDocument[]>;
-  findByParent(parentId: string, limit?: number): Promise<ICommentDocument[]>;
+  findByRecord(recordId: string, limit?: number, skip?: number): Promise<ICommentDocument[]>;
+  findByParent(parentId: string, limit?: number, skip?: number): Promise<ICommentDocument[]>;
 }
 
 /**

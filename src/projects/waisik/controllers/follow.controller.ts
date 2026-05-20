@@ -77,7 +77,7 @@ export class FollowController {
    *         description: 用户不存在
    */
   followUser = async (req: Request, res: Response) => {
-    const followerId = req.user!.id;
+    const followerId = req.user!.userId;
     const dto = Validator.validate(FollowUserSchema, req.body);
 
     await this.followService.followUser(followerId, dto.userId);
@@ -116,7 +116,7 @@ export class FollowController {
    *         description: 未登录
    */
   unfollowUser = async (req: Request, res: Response) => {
-    const followerId = req.user!.id;
+    const followerId = req.user!.userId;
     const dto = Validator.validate(FollowUserSchema, req.body);
 
     await this.followService.unfollowUser(followerId, dto.userId);
@@ -247,7 +247,7 @@ export class FollowController {
    *         description: 未登录
    */
   batchCheckFollowStatus = async (req: Request, res: Response) => {
-    const followerId = req.user!.id;
+    const followerId = req.user!.userId;
     const dto = Validator.validate(BatchCheckSchema, req.body);
 
     const result = await this.followService.batchCheckFollowStatus(

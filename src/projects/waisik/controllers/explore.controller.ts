@@ -106,7 +106,7 @@ export class ExploreController {
    *         description: 参数错误
    */
   getRecommendedFeed = async (req: Request, res: Response) => {
-    const userId = req.user?.id || null;
+    const userId = req.user?.userId || null;
     const query = Validator.validate(RecommendedFeedQuerySchema, req.query);
 
     const result = await this.exploreService.getRecommendedFeed(
@@ -150,7 +150,7 @@ export class ExploreController {
    *         description: 未登录
    */
   getFollowingFeed = async (req: Request, res: Response) => {
-    const userId = req.user!.id;
+    const userId = req.user!.userId;
     const query = Validator.validate(PaginationQuerySchema, req.query);
 
     const result = await this.exploreService.getFollowingFeed(

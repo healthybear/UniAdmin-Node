@@ -103,7 +103,7 @@ export class SearchController {
     );
 
     // 记录搜索历史（仅登录用户）
-    const userId = req.user?.id;
+    const userId = req.user?.userId;
     if (userId) {
       await this.searchService.recordSearchHistory(userId, query.keyword);
     }
@@ -314,7 +314,7 @@ export class SearchController {
    *         description: 未登录
    */
   getSearchHistory = async (req: Request, res: Response) => {
-    const userId = req.user!.id;
+    const userId = req.user!.userId;
     const limit = req.query.limit ? parseInt(req.query.limit as string, 10) : 10;
 
     const history = await this.searchService.getUserSearchHistory(userId, limit);
@@ -339,7 +339,7 @@ export class SearchController {
    *         description: 未登录
    */
   clearSearchHistory = async (req: Request, res: Response) => {
-    const userId = req.user!.id;
+    const userId = req.user!.userId;
 
     await this.searchService.clearUserSearchHistory(userId);
 

@@ -31,8 +31,8 @@ export class SearchService {
    */
   async globalSearch(
     keyword: string,
-    page: number = 1,
-    limit: number = 20
+    _page: number = 1,
+    _limit: number = 20
   ): Promise<{
     shops: any[];
     records: any[];
@@ -41,7 +41,7 @@ export class SearchService {
   }> {
     // 验证关键词
     if (!keyword || keyword.trim().length < 2) {
-      throw new BusinessError(ERROR_CODES.VALIDATION_ERROR, '搜索关键词至少 2 个字符');
+      throw new BusinessError({ code: ERROR_CODES.VALIDATION_ERROR, message: '搜索关键词至少 2 个字符' });
     }
 
     const trimmedKeyword = keyword.trim();
@@ -78,7 +78,7 @@ export class SearchService {
 
     // 验证关键词
     if (!keyword || keyword.trim().length < 2) {
-      throw new BusinessError(ERROR_CODES.VALIDATION_ERROR, '搜索关键词至少 2 个字符');
+      throw new BusinessError({ code: ERROR_CODES.VALIDATION_ERROR, message: '搜索关键词至少 2 个字符' });
     }
 
     // 生成缓存键
@@ -152,7 +152,7 @@ export class SearchService {
 
     // 验证关键词
     if (!keyword || keyword.trim().length < 2) {
-      throw new BusinessError(ERROR_CODES.VALIDATION_ERROR, '搜索关键词至少 2 个字符');
+      throw new BusinessError({ code: ERROR_CODES.VALIDATION_ERROR, message: '搜索关键词至少 2 个字符' });
     }
 
     // 生成缓存键
@@ -224,7 +224,7 @@ export class SearchService {
 
     // 验证关键词
     if (!keyword || keyword.trim().length < 2) {
-      throw new BusinessError(ERROR_CODES.VALIDATION_ERROR, '搜索关键词至少 2 个字符');
+      throw new BusinessError({ code: ERROR_CODES.VALIDATION_ERROR, message: '搜索关键词至少 2 个字符' });
     }
 
     // 生成缓存键

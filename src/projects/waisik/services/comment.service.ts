@@ -41,21 +41,21 @@ export class CommentService {
     // 验证笔记是否存在
     const record = await ExploreRecordModel.findById(recordId);
     if (!record) {
-      throw new BusinessError(ERROR_CODES.RESOURCE_NOT_FOUND, '笔记不存在');
+      throw new BusinessError({ code: ERROR_CODES.RESOURCE_NOT_FOUND, message: '笔记不存在' });
     }
 
     if (record.status !== 'published') {
-      throw new BusinessError(ERROR_CODES.BUSINESS_ERROR, '无法评论未发布的笔记');
+      throw new BusinessError({ code: ERROR_CODES.INVALID_REQUEST, message: '无法评论未发布的笔记' });
     }
 
     // 创建评论
     const comment = await CommentModel.create({
-      record: new Types.ObjectId(recordId),
-      user: new Types.ObjectId(userId),
+      record: recordId,
+      user: userId,
       content,
       parentComment: null,
       replyTo: null,
-    });
+    } as any);
 
     // 更新笔记的评论数
     await ExploreRecordModel.findByIdAndUpdate(recordId, {
@@ -100,37 +100,37 @@ export class CommentService {
     // 验证笔记是否存在
     const record = await ExploreRecordModel.findById(recordId);
     if (!record) {
-      throw new BusinessError(ERROR_CODES.RESOURCE_NOT_FOUND, '笔记不存在');
+      throw new BusinessError({ code: ERROR_CODES.RESOURCE_NOT_FOUND, message: '笔记不存在' });
     }
 
     // 验证父评论是否存在
     const parentComment = await CommentModel.findById(parentCommentId);
     if (!parentComment) {
-      throw new BusinessError(ERROR_CODES.RESOURCE_NOT_FOUND, '父评论不存在');
+      throw new BusinessError({ code: ERROR_CODES.RESOURCE_NOT_FOUND, message: '父评论不存在' });
     }
 
     if (parentComment.status === 'deleted') {
-      throw new BusinessError(ERROR_CODES.BUSINESS_ERROR, '无法回复已删除的评论');
+      throw new BusinessError({ code: ERROR_CODES.INVALID_REQUEST, message: '无法回复已删除的评论' });
     }
 
     // 验证父评论是否属于该笔记
     if (parentComment.record.toString() !== recordId) {
-      throw new BusinessError(ERROR_CODES.BUSINESS_ERROR, '评论不属于该笔记');
+      throw new BusinessError({ code: ERROR_CODES.INVALID_REQUEST, message: '评论不属于该笔记' });
     }
 
     // 验证父评论是否为一级评论
     if (parentComment.parentComment) {
-      throw new BusinessError(ERROR_CODES.BUSINESS_ERROR, '只能回复一级评论');
+      throw new BusinessError({ code: ERROR_CODES.INVALID_REQUEST, message: '只能回复一级评论' });
     }
 
     // 创建回复
     const comment = await CommentModel.create({
-      record: new Types.ObjectId(recordId),
-      user: new Types.ObjectId(userId),
+      record: recordId,
+      user: userId,
       content,
-      parentComment: new Types.ObjectId(parentCommentId),
-      replyTo: new Types.ObjectId(replyToUserId),
-    });
+      parentComment: parentCommentId,
+      replyTo: replyToUserId,
+    } as any);
 
     // 更新笔记的评论数
     await ExploreRecordModel.findByIdAndUpdate(recordId, {
@@ -175,7 +175,7 @@ export class CommentService {
     const [comments, total] = await Promise.all([
       CommentModel.findByRecord(recordId, limit, skip),
       CommentModel.countDocuments({
-        record: new Types.ObjectId(recordId),
+        record: recordId,
         parentComment: null,
         status: 'published',
       } as any),
@@ -207,7 +207,7 @@ export class CommentService {
     const [replies, total] = await Promise.all([
       CommentModel.findByParent(commentId, limit, skip),
       CommentModel.countDocuments({
-        parentComment: new Types.ObjectId(commentId),
+        parentComment: commentId,
         status: 'published',
       } as any),
     ]);
@@ -231,16 +231,16 @@ export class CommentService {
 
     const comment = await CommentModel.findById(commentId);
     if (!comment) {
-      throw new BusinessError(ERROR_CODES.RESOURCE_NOT_FOUND, '评论不存在');
+      throw new BusinessError({ code: ERROR_CODES.RESOURCE_NOT_FOUND, message: '评论不存在' });
     }
 
     // 验证是否为评论作者
     if (comment.user.toString() !== userId) {
-      throw new BusinessError(ERROR_CODES.FORBIDDEN, '只能删除自己的评论');
+      throw new BusinessError({ code: ERROR_CODES.FORBIDDEN, message: '只能删除自己的评论' });
     }
 
     if (comment.status === 'deleted') {
-      throw new BusinessError(ERROR_CODES.BUSINESS_ERROR, '评论已删除');
+      throw new BusinessError({ code: ERROR_CODES.INVALID_REQUEST, message: '评论已删除' });
     }
 
     // 软删除评论
@@ -255,13 +255,13 @@ export class CommentService {
     // 如果是一级评论，还需要删除所有回复
     if (!comment.parentComment) {
       const replies = await CommentModel.find({
-        parentComment: new Types.ObjectId(commentId),
+        parentComment: commentId,
         status: 'published',
-      });
+      } as any);
 
       if (replies.length > 0) {
         await CommentModel.updateMany(
-          { parentComment: new Types.ObjectId(commentId) },
+          { parentComment: commentId } as any,
           { $set: { status: 'deleted' } }
         );
 
@@ -283,17 +283,17 @@ export class CommentService {
 
     const comment = await CommentModel.findById(commentId);
     if (!comment) {
-      throw new BusinessError(ERROR_CODES.RESOURCE_NOT_FOUND, '评论不存在');
+      throw new BusinessError({ code: ERROR_CODES.RESOURCE_NOT_FOUND, message: '评论不存在' });
     }
 
     if (comment.status === 'deleted') {
-      throw new BusinessError(ERROR_CODES.BUSINESS_ERROR, '无法点赞已删除的评论');
+      throw new BusinessError({ code: ERROR_CODES.INVALID_REQUEST, message: '无法点赞已删除的评论' });
     }
 
     // 检查是否已点赞（使用数组字段）
     const userObjectId = new Types.ObjectId(userId);
-    if (comment.likedBy && comment.likedBy.some((id) => id.equals(userObjectId))) {
-      throw new BusinessError(ERROR_CODES.BUSINESS_ERROR, '已经点赞过该评论');
+    if (comment.likedBy && comment.likedBy.some((id) => id.toString() === userObjectId.toString())) {
+      throw new BusinessError({ code: ERROR_CODES.INVALID_REQUEST, message: '已经点赞过该评论' });
     }
 
     // 添加点赞
@@ -313,13 +313,13 @@ export class CommentService {
 
     const comment = await CommentModel.findById(commentId);
     if (!comment) {
-      throw new BusinessError(ERROR_CODES.RESOURCE_NOT_FOUND, '评论不存在');
+      throw new BusinessError({ code: ERROR_CODES.RESOURCE_NOT_FOUND, message: '评论不存在' });
     }
 
     // 检查是否已点赞
     const userObjectId = new Types.ObjectId(userId);
-    if (!comment.likedBy || !comment.likedBy.some((id) => id.equals(userObjectId))) {
-      throw new BusinessError(ERROR_CODES.BUSINESS_ERROR, '尚未点赞该评论');
+    if (!comment.likedBy || !comment.likedBy.some((id) => id.toString() === userObjectId.toString())) {
+      throw new BusinessError({ code: ERROR_CODES.INVALID_REQUEST, message: '尚未点赞该评论' });
     }
 
     // 取消点赞

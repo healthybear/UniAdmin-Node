@@ -68,7 +68,7 @@ export class NotificationController {
    *         description: 未登录
    */
   getNotifications = async (req: Request, res: Response) => {
-    const userId = req.user!.id;
+    const userId = req.user!.userId;
     const query = Validator.validate(GetNotificationsQuerySchema, req.query);
 
     const result = await this.notificationService.getNotifications(
@@ -98,7 +98,7 @@ export class NotificationController {
    *         description: 未登录
    */
   getUnreadCount = async (req: Request, res: Response) => {
-    const userId = req.user!.id;
+    const userId = req.user!.userId;
 
     const count = await this.notificationService.getUnreadCount(userId);
 
@@ -133,8 +133,8 @@ export class NotificationController {
    *         description: 通知不存在
    */
   markAsRead = async (req: Request, res: Response) => {
-    const userId = req.user!.id;
-    const notificationId = req.params.id;
+    const userId = req.user!.userId;
+    const notificationId = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
 
     await this.notificationService.markAsRead(userId, notificationId);
 
@@ -158,7 +158,7 @@ export class NotificationController {
    *         description: 未登录
    */
   markAllAsRead = async (req: Request, res: Response) => {
-    const userId = req.user!.id;
+    const userId = req.user!.userId;
 
     await this.notificationService.markAllAsRead(userId);
 
@@ -193,8 +193,8 @@ export class NotificationController {
    *         description: 通知不存在
    */
   deleteNotification = async (req: Request, res: Response) => {
-    const userId = req.user!.id;
-    const notificationId = req.params.id;
+    const userId = req.user!.userId;
+    const notificationId = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
 
     await this.notificationService.deleteNotification(userId, notificationId);
 

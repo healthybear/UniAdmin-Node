@@ -10,8 +10,9 @@ import { getPlatformStatsModel } from '../models/PlatformStats';
 import { getShopStatsModel } from '../models/ShopStats';
 import { getExploreRecordModel } from '../models/ExploreRecord';
 import { getShopModel } from '../models/Shop';
-import { getUserModel } from '../../../shared/models/User';
 import { getCommentModel } from '../models/Comment';
+import { getUserModel } from '../../../shared/models/User';
+import { AccountStatus } from '../../../shared/types/auth.types';
 import { redisManager } from '../../../shared/redis/RedisManager';
 
 /**
@@ -31,7 +32,6 @@ export class StatsService {
   async calculateUserStats(userId: string): Promise<void> {
     const UserStatsModel = getUserStatsModel(this.connection);
     const ExploreRecordModel = getExploreRecordModel(this.connection);
-    const CommentModel = getCommentModel(this.connection);
 
     const date = new Date();
     date.setHours(0, 0, 0, 0);
@@ -40,7 +40,7 @@ export class StatsService {
     const records = await ExploreRecordModel.find({
       user: new Types.ObjectId(userId),
       status: 'published',
-    });
+    } as any);
 
     const overview = {
       totalRecords: records.length,
@@ -50,7 +50,7 @@ export class StatsService {
         : 0,
       totalLikes: records.reduce((sum, r) => sum + (r.likeCount || 0), 0),
       totalComments: records.reduce((sum, r) => sum + (r.commentCount || 0), 0),
-      totalFavorites: records.reduce((sum, r) => sum + (r.favoriteCount || 0), 0),
+      totalFavorites: 0, // favoriteCount 字段不存在，暂时设为 0
     };
 
     // 2. 趋势数据（最近 6 个月）
@@ -214,7 +214,7 @@ export class StatsService {
 
     // 保存统计数据
     await UserStatsModel.findOneAndUpdate(
-      { userId: new Types.ObjectId(userId), date },
+      { userId: new Types.ObjectId(userId), date } as any,
       {
         userId: new Types.ObjectId(userId),
         date,
@@ -235,7 +235,7 @@ export class StatsService {
     try {
       const redis = redisManager.getClient();
       const cacheKey = `stats:user:${userId}`;
-      const statsData = await UserStatsModel.findOne({ userId: new Types.ObjectId(userId), date });
+      const statsData = await UserStatsModel.findOne({ userId: new Types.ObjectId(userId), date } as any);
       await redis.setex(cacheKey, 7 * 24 * 60 * 60, JSON.stringify(statsData));
     } catch (error) {
       console.warn('Failed to cache user stats:', error);
@@ -260,11 +260,11 @@ export class StatsService {
     thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
 
     const [totalUsers, activeUsers, totalShops, totalRecords, totalComments] = await Promise.all([
-      UserModel.countDocuments({ status: 'active' }),
+      UserModel.countDocuments({ status: AccountStatus.ACTIVE } as any),
       UserModel.countDocuments({
-        status: 'active',
+        status: AccountStatus.ACTIVE,
         lastLoginAt: { $gte: thirtyDaysAgo },
-      }),
+      } as any),
       ShopModel.countDocuments({ status: 'active' }),
       ExploreRecordModel.countDocuments({ status: 'published' }),
       CommentModel.countDocuments({ status: 'published' }),
@@ -272,7 +272,7 @@ export class StatsService {
 
     const allRecords = await ExploreRecordModel.find({ status: 'published' });
     const totalLikes = allRecords.reduce((sum, r) => sum + (r.likeCount || 0), 0);
-    const totalFavorites = allRecords.reduce((sum, r) => sum + (r.favoriteCount || 0), 0);
+    const totalFavorites = 0; // favoriteCount 字段不存在，暂时设为 0
 
     const overview = {
       totalUsers,
@@ -442,13 +442,13 @@ export class StatsService {
     const records = await ExploreRecordModel.find({
       shop: new Types.ObjectId(shopId),
       status: 'published',
-    });
+    } as any);
 
     const overview = {
       totalRecords: records.length,
       totalViews: records.reduce((sum, r) => sum + (r.viewCount || 0), 0),
       totalLikes: records.reduce((sum, r) => sum + (r.likeCount || 0), 0),
-      totalFavorites: records.reduce((sum, r) => sum + (r.favoriteCount || 0), 0),
+      totalFavorites: 0, // favoriteCount 字段不存在，暂时设为 0
       totalComments: records.reduce((sum, r) => sum + (r.commentCount || 0), 0),
       averageRating: records.length > 0
         ? records.reduce((sum, r) => sum + (r.rating || 0), 0) / records.length
@@ -488,7 +488,7 @@ export class StatsService {
 
     // 保存统计数据
     await ShopStatsModel.findOneAndUpdate(
-      { shopId: new Types.ObjectId(shopId), date },
+      { shopId: new Types.ObjectId(shopId), date } as any,
       {
         shopId: new Types.ObjectId(shopId),
         date,
@@ -510,7 +510,7 @@ export class StatsService {
     try {
       const redis = redisManager.getClient();
       const cacheKey = `stats:shop:${shopId}`;
-      const statsData = await ShopStatsModel.findOne({ shopId: new Types.ObjectId(shopId), date });
+      const statsData = await ShopStatsModel.findOne({ shopId: new Types.ObjectId(shopId), date } as any);
       await redis.setex(cacheKey, 7 * 24 * 60 * 60, JSON.stringify(statsData));
     } catch (error) {
       console.warn('Failed to cache shop stats:', error);

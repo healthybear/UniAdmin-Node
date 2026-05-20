@@ -16,11 +16,11 @@ import { successResponse } from '../../../shared/utils/response';
  */
 const SubmitReportSchema = z.object({
   targetType: z.enum(['record', 'comment', 'user'], {
-    errorMap: () => ({ message: '举报对象类型必须是 record、comment 或 user' }),
+    message: '举报对象类型必须是 record、comment 或 user',
   }),
   targetId: z.string().min(1, '被举报对象 ID 不能为空'),
   reason: z.enum(['spam', 'inappropriate', 'fake', 'other'], {
-    errorMap: () => ({ message: '举报原因必须是 spam、inappropriate、fake 或 other' }),
+    message: '举报原因必须是 spam、inappropriate、fake 或 other',
   }),
   description: z.string().min(1, '详细说明不能为空').max(500, '详细说明不能超过 500 字符'),
 });
@@ -39,7 +39,7 @@ const GetReportsQuerySchema = z.object({
  */
 const HandleReportSchema = z.object({
   status: z.enum(['resolved', 'rejected'], {
-    errorMap: () => ({ message: '处理结果必须是 resolved 或 rejected' }),
+    message: '处理结果必须是 resolved 或 rejected',
   }),
   handleResult: z.string().min(1, '处理结果说明不能为空').max(500, '处理结果说明不能超过 500 字符'),
 });
@@ -109,7 +109,7 @@ export class ReportController {
    *         description: 被举报对象不存在
    */
   submitReport = async (req: Request, res: Response) => {
-    const reporterId = req.user!.id;
+    const reporterId = req.user!.userId;
     const dto = Validator.validate(SubmitReportSchema, req.body);
 
     const report = await this.reportService.submitReport(
@@ -219,8 +219,8 @@ export class ReportController {
    *         description: 举报不存在
    */
   handleReport = async (req: Request, res: Response) => {
-    const handlerId = req.user!.id;
-    const reportId = req.params.id;
+    const handlerId = req.user!.userId;
+    const reportId = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
     const dto = Validator.validate(HandleReportSchema, req.body);
 
     await this.reportService.handleReport(
@@ -263,7 +263,7 @@ export class ReportController {
    *         description: 未登录
    */
   getMyReports = async (req: Request, res: Response) => {
-    const userId = req.user!.id;
+    const userId = req.user!.userId;
     const query = Validator.validate(PaginationQuerySchema, req.query);
 
     const result = await this.reportService.getMyReports(
@@ -293,7 +293,7 @@ export class ReportController {
    *       403:
    *         description: 无权限
    */
-  getReportStats = async (req: Request, res: Response) => {
+  getReportStats = async (_req: Request, res: Response) => {
     const stats = await this.reportService.getReportStats();
 
     return successResponse(res, stats);
