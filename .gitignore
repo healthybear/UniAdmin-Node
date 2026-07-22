@@ -102,6 +102,7 @@ dump.rdb
 .continue/
 .claude/
 .codex/
+.agents/
 .github/copilot/
 .aider*
 
